@@ -1,0 +1,7 @@
+{
+  "name": "karma-app",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
