@@ -1,7 +1,7 @@
 {
   "name": "karma-app",
   "version": "0.0.1",
-  "author": "Ionic Framework",
+  "author": "Yoshi Gyger",
   "homepage": "https://ionicframework.com/",
   "scripts": {
     "ng": "ng",
