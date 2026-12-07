@@ -1,13 +1,32 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>login</ion-title>
+    <ion-title>Karma</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content [fullscreen]="true" class="ion-padding">
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">login</ion-title>
+      <ion-title size="large">Karma</ion-title>
     </ion-toolbar>
   </ion-header>
+
+  <p>Select a profile</p>
+
+  <ion-list>
+    @for (p of profiles() ?? []; track p.profile_id) {
+      <ion-item button (click)="select(p.profile_id)">
+        <ion-label>{{ p.name }}</ion-label>
+        <ion-note slot="end" [color]="p.karma < 0 ? 'danger' : 'success'">
+          {{ p.karma > 0 ? '+' : '' }}{{ p.karma }}
+        </ion-note>
+      </ion-item>
+    }
+  </ion-list>
+
+  @if (profiles()?.length === 0) {
+    <p>No profiles yet. Create one</p>
+  }
+
+  <ion-button expand="block" fill="outline" routerLink="/profile/new">New profile</ion-button>
 </ion-content>
