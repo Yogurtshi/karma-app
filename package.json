@@ -5,7 +5,9 @@
   "homepage": "https://ionicframework.com/",
   "scripts": {
     "ng": "ng",
+    "prestart": "node scripts/set-env.mjs",
     "start": "ng serve",
+    "prebuild": "node scripts/set-env.mjs",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "lint": "npm run eslint && npm run typecheck:e2e && npm run prettier -- --check",
@@ -14,9 +16,12 @@
     "prettier": "prettier \"**/*.{ts,html}\"",
     "typecheck:e2e": "tsc -p tsconfig.e2e.json",
     "test": "npm run test:unit && npm run test:e2e",
+    "pretest:unit": "node scripts/set-env.mjs",
     "test:unit": "ng test --no-watch",
     "test:unit:watch": "ng test --watch",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "ionic:serve:before": "node scripts/set-env.mjs",
+    "ionic:build:before": "node scripts/set-env.mjs"
   },
   "private": true,
   "dependencies": {
@@ -26,12 +31,14 @@
     "@angular/forms": "22.3.0",
     "@angular/platform-browser": "22.3.0",
     "@angular/router": "22.3.0",
+    "@capacitor/android": "^9.1.0",
     "@capacitor/app": "9.0.2",
     "@capacitor/core": "9.1.0",
     "@capacitor/haptics": "9.0.0",
     "@capacitor/keyboard": "9.0.0",
     "@capacitor/status-bar": "9.0.2",
     "@ionic/angular": "^9.0.0",
+    "@supabase/supabase-js": "^2.120.0",
     "ionicons": "^8.1.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
