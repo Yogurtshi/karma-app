@@ -5,6 +5,11 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+  @if (status() === 'loading') {
+  <p><ion-spinner name="dots" /> Finding your location…</p>
+  } @else if (status() === 'unavailable') {
+  <p>Location unavailable</p>
+  }
   <div #map class="map"></div>
   <ion-note>Alert radius {{ radius() }} m</ion-note>
   <ion-button expand="block" fill="outline" (click)="load()">Reload</ion-button>

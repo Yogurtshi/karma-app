@@ -1,21 +1,19 @@
 import type { ElementRef } from '@angular/core';
 import { inject, signal, Component, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { IonButton, IonContent, IonHeader, IonNote, IonTitle, IonToolbar } from '@ionic/angular';
+import { Geolocation, type Position } from '@capacitor/geolocation';
+import { IonButton, IonContent, IonHeader, IonNote, IonSpinner, IonTitle, IonToolbar } from '@ionic/angular';
 import * as L from 'leaflet';
 
 import { LocationService } from '../../../services/location.service';
 import { ProfileService } from '../../../services/profile.service';
 import { SettingsService } from '../../../services/settings.service';
 
-// shortcut: fixed position (Muttenz centre), replaced by Geolocation in task 04-device/01
-const OWN_POSITION = { latitude: 47.5233, longitude: 7.6453 };
-
 @Component({
   selector: 'app-map',
   templateUrl: './map.page.html',
   styleUrls: ['./map.page.scss'],
-  imports: [IonButton, IonContent, IonHeader, IonNote, IonTitle, IonToolbar],
+  imports: [IonButton, IonContent, IonHeader, IonNote, IonSpinner, IonTitle, IonToolbar],
 })
 export class MapPage {
   private readonly locationService = inject(LocationService);
@@ -28,12 +26,12 @@ export class MapPage {
   private readonly layers = L.layerGroup();
 
   radius = signal(250);
+  status = signal<'loading' | 'ok' | 'unavailable'>('loading');
 
   async ionViewDidEnter(): Promise<void> {
     // create once and reuse; Ionic caches the page, so this runs on every visit
     if (!this.map) {
-      const own: L.LatLngTuple = [OWN_POSITION.latitude, OWN_POSITION.longitude];
-      this.map = L.map(this.mapElement().nativeElement).setView(own, 15);
+      this.map = L.map(this.mapElement().nativeElement);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '© OpenStreetMap',
@@ -49,12 +47,25 @@ export class MapPage {
     const me = await this.settingsService.getProfileId();
     if (!me) return;
 
-    await this.locationService.upsertOwn(me, OWN_POSITION.latitude, OWN_POSITION.longitude);
+    this.status.set('loading');
+    let position: Position;
+    try {
+      position = await Geolocation.getCurrentPosition({ timeout: 10000 });
+    } catch {
+      // denied, no GPS or timeout
+      this.status.set('unavailable');
+      return;
+    }
+    this.status.set('ok');
+    const { latitude, longitude } = position.coords;
+
+    await this.locationService.upsertOwn(me, latitude, longitude);
     const [profile, nearby] = await Promise.all([this.profileService.getById(me), this.locationService.getNearby(me)]);
     await this.settingsService.setCachedNearby(nearby);
     this.radius.set(profile?.warn_radius_m ?? 250);
 
-    const own: L.LatLngTuple = [OWN_POSITION.latitude, OWN_POSITION.longitude];
+    const own: L.LatLngTuple = [latitude, longitude];
+    this.map?.setView(own, 15);
     this.layers.clearLayers();
     L.circle(own, { radius: this.radius(), color: 'gray', weight: 1, fill: false }).addTo(this.layers);
     L.circleMarker(own, { radius: 8, color: '#3b5998', fillOpacity: 1 })
