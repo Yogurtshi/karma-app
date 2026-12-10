@@ -1,13 +1,31 @@
-<ion-header [translucent]="true">
+<ion-header>
   <ion-toolbar>
-    <ion-title>person</ion-title>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/map" />
+    </ion-buttons>
+    <ion-title>Person</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">person</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content class="ion-padding">
+  @if (person(); as p) {
+  <h2>{{ p.name }}</h2>
+  @if (distance() !== null) {
+  <ion-note>{{ distance() | number: '1.0-0' }} m away</ion-note>
+  }
+  <ion-text [color]="p.karma < 0 ? 'danger' : 'success'">
+    <h1>Karma: {{ p.karma > 0 ? '+' : '' }}{{ p.karma }}</h1>
+  </ion-text>
+
+  @if (p.profile_id !== myId()) {
+  <div class="votes">
+    <ion-button color="success" [fill]="myVote() === 1 ? 'solid' : 'outline'" (click)="vote(1)">
+      + Positive
+    </ion-button>
+    <ion-button color="danger" [fill]="myVote() === -1 ? 'solid' : 'outline'" (click)="vote(-1)">
+      − Negative
+    </ion-button>
+  </div>
+  <ion-note>Tap again to undo</ion-note>
+  } }
 </ion-content>
