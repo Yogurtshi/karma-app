@@ -53,8 +53,6 @@ export class ProfileFormPage {
   radius = signal(250);
   showError = signal(false);
 
-  readonly formatMetres = (value: number): string => `${value} m`;
-
   async save(): Promise<void> {
     const name = this.name().trim();
     if (!name) {

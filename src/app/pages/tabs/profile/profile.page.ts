@@ -70,8 +70,6 @@ export class ProfilePage {
   given = signal({ plus: 0, minus: 0 });
   alertsOn = signal(true);
 
-  readonly formatMetres = (value: number): string => `${value} m`;
-
   constructor() {
     addIcons({ phonePortraitOutline, sunnyOutline, moonOutline, swapHorizontal, createOutline, trashOutline });
   }

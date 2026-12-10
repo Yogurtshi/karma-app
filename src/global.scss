@@ -160,6 +160,14 @@ ion-range.warning-range {
   --knob-size: 26px;
   --bar-background-active: var(--ion-color-warning);
   --knob-background: var(--ion-color-warning);
+  // bubble while dragging: same amber, just the number (the ends already say "m")
+  --pin-background: var(--ion-color-warning);
+  --pin-color: var(--ion-color-warning-contrast);
+
+  &::part(pin) {
+    font-family: var(--app-font-display);
+    font-weight: 700;
+  }
 
   .range-end {
     font-size: var(--app-text-xs);
