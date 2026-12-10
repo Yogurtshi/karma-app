@@ -8,6 +8,7 @@ import * as L from 'leaflet';
 import { LocationService } from '../../../services/location.service';
 import { NotificationService } from '../../../services/notification.service';
 import { ProfileService } from '../../../services/profile.service';
+import { SensorService } from '../../../services/sensor.service';
 import { SettingsService } from '../../../services/settings.service';
 
 @Component({
@@ -20,12 +21,14 @@ export class MapPage {
   private readonly locationService = inject(LocationService);
   private readonly notificationService = inject(NotificationService);
   private readonly profileService = inject(ProfileService);
+  private readonly sensorService = inject(SensorService);
   private readonly settingsService = inject(SettingsService);
   private readonly router = inject(Router);
 
   private readonly mapElement = viewChild.required<ElementRef<HTMLElement>>('map');
   private map?: L.Map;
   private readonly layers = L.layerGroup();
+  private stopShake?: () => Promise<void>;
 
   radius = signal(250);
   status = signal<'loading' | 'ok' | 'unavailable'>('loading');
@@ -34,7 +37,8 @@ export class MapPage {
     // create once and reuse; Ionic caches the page, so this runs on every visit
     if (!this.map) {
       this.map = L.map(this.mapElement().nativeElement);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      // tile.openstreetmap.org blocks requests from the Android WebView, the German OSM server does not
+      L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '© OpenStreetMap',
       }).addTo(this.map);
@@ -42,7 +46,13 @@ export class MapPage {
     }
     // the page has its real size only now, otherwise tiles stay grey
     this.map.invalidateSize();
+    this.stopShake = await this.sensorService.watchShake(() => this.load());
     await this.load();
+  }
+
+  async ionViewWillLeave(): Promise<void> {
+    // only shake to reload while the Map is visible
+    await this.stopShake?.();
   }
 
   async load(): Promise<void> {
@@ -52,7 +62,7 @@ export class MapPage {
     this.status.set('loading');
     let position: Position;
     try {
-      position = await Geolocation.getCurrentPosition({ timeout: 10000 });
+      position = await Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 10000 });
     } catch {
       // denied, no GPS or timeout
       this.status.set('unavailable');

@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { LocationService } from '../../../services/location.service';
 import { NotificationService } from '../../../services/notification.service';
 import { ProfileService } from '../../../services/profile.service';
+import { SensorService } from '../../../services/sensor.service';
 import { SettingsService } from '../../../services/settings.service';
 
 import { MapPage } from './map.page';
@@ -21,6 +22,7 @@ describe('MapPage', () => {
         { provide: NotificationService, useValue: {} },
         { provide: ProfileService, useValue: {} },
         { provide: SettingsService, useValue: {} },
+        { provide: SensorService, useValue: {} },
       ],
     });
     fixture = TestBed.createComponent(MapPage);
