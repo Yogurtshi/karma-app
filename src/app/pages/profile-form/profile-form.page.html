@@ -1,13 +1,35 @@
-<ion-header [translucent]="true">
+<ion-header>
   <ion-toolbar>
-    <ion-title>profile-form</ion-title>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/login" />
+    </ion-buttons>
+    <ion-title>{{ isEdit ? 'Edit profile' : 'New profile' }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">profile-form</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content class="ion-padding">
+  <ion-input
+    label="Name"
+    labelPlacement="stacked"
+    placeholder="Enter name"
+    [ngModel]="name()"
+    (ngModelChange)="name.set($event)"
+  />
+  @if (showError()) {
+    <ion-text color="danger"><p>Name cannot be empty</p></ion-text>
+  }
+
+  <ion-range
+    label="Alert radius"
+    labelPlacement="stacked"
+    [min]="50"
+    [max]="1000"
+    [ngModel]="radius()"
+    (ngModelChange)="radius.set($event)"
+  >
+    <span slot="end">{{ radius() }} m</span>
+  </ion-range>
+
+  <ion-button (click)="save()">Save</ion-button>
+  <ion-button fill="clear" [routerLink]="isEdit ? '/tabs/profile' : '/login'">Cancel</ion-button>
 </ion-content>
