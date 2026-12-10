@@ -1,7 +1,9 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { ProfileService } from '../../services/profile.service';
+
 import { ProfileFormPage } from './profile-form.page';
 
 describe('ProfileFormPage', () => {

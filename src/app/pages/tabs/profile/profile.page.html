@@ -5,24 +5,26 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  <h2>{{ profile()?.name }}</h2>
-  <ion-text [color]="karma() < 0 ? 'danger' : 'success'">
-    <h1>Karma: {{ karma() > 0 ? '+' : '' }}{{ karma() }}</h1>
-  </ion-text>
+  @if (profile(); as p) {
+    <h2>{{ p.name }}</h2>
+    <ion-text [color]="karma() < 0 ? 'danger' : 'success'">
+      <h1>Karma: {{ karma() > 0 ? '+' : '' }}{{ karma() }}</h1>
+    </ion-text>
 
-  <ion-list>
-    <ion-item>
-      <ion-label>Alert radius</ion-label>
-      <ion-note slot="end">{{ profile()?.warn_radius_m }} m</ion-note>
-    </ion-item>
-    <ion-item>
-      <!-- placeholder until task 05-dark-mode -->
-      <ion-toggle>Dark Mode</ion-toggle>
-    </ion-item>
-    <ion-item button routerLink="/profile/edit">Edit profile</ion-item>
-    <ion-item button (click)="switchProfile()">Switch profile</ion-item>
-    <ion-item button (click)="confirmDelete()">
-      <ion-text color="danger">Delete profile</ion-text>
-    </ion-item>
-  </ion-list>
+    <ion-list>
+      <ion-item>
+        <ion-label>Alert radius</ion-label>
+        <ion-note slot="end">{{ p.warn_radius_m }} m</ion-note>
+      </ion-item>
+      <ion-item>
+        <!-- placeholder until task 05-dark-mode -->
+        <ion-toggle>Dark Mode</ion-toggle>
+      </ion-item>
+      <ion-item button routerLink="/profile/edit">Edit profile</ion-item>
+      <ion-item button (click)="switchProfile()">Switch profile</ion-item>
+      <ion-item button (click)="confirmDelete()">
+        <ion-text color="danger">Delete profile</ion-text>
+      </ion-item>
+    </ion-list>
+  }
 </ion-content>

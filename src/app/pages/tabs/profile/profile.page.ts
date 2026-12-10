@@ -1,5 +1,5 @@
 import { inject, signal, Component } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import {
   AlertController,
   IonContent,
@@ -12,6 +12,7 @@ import {
   IonTitle,
   IonToggle,
   IonToolbar,
+  NavController,
 } from '@ionic/angular';
 
 import { type Profile } from '../../../models/profile.model';
@@ -39,7 +40,7 @@ import { SettingsService } from '../../../services/settings.service';
 export class ProfilePage {
   private readonly profileService = inject(ProfileService);
   private readonly settingsService = inject(SettingsService);
-  private readonly router = inject(Router);
+  private readonly navController = inject(NavController);
   private readonly alertController = inject(AlertController);
 
   profile = signal<Profile | null>(null);
@@ -49,10 +50,9 @@ export class ProfilePage {
     const id = await this.settingsService.getProfileId();
     if (!id) return;
 
-    const profile = await this.profileService.getById(id);
+    const [profile, all] = await Promise.all([this.profileService.getById(id), this.profileService.getAllWithKarma()]);
     if (!profile) return;
 
-    const all = await this.profileService.getAllWithKarma();
     const me = all.find((p) => p.profile_id === id);
 
     this.profile.set(profile);
@@ -61,7 +61,8 @@ export class ProfilePage {
 
   async switchProfile(): Promise<void> {
     await this.settingsService.clearProfileId();
-    this.router.navigateByUrl('/login');
+    // new root: drops the cached tab pages of the old profile
+    this.navController.navigateRoot('/login');
   }
 
   async confirmDelete(): Promise<void> {
@@ -79,7 +80,6 @@ export class ProfilePage {
     const id = await this.settingsService.getProfileId();
     if (!id) return;
     await this.profileService.delete(id);
-    await this.settingsService.clearProfileId();
-    this.router.navigateByUrl('/login');
+    await this.switchProfile();
   }
 }
