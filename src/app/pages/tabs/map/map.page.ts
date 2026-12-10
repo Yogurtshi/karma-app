@@ -79,6 +79,11 @@ export class MapPage {
   own = signal<L.LatLngTuple | null>(null);
   status = signal<'loading' | 'ok' | 'unavailable'>('loading');
   heading = signal(0);
+  /** e.g. "north-east", for screen readers */
+  facing = computed(() => {
+    const names = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+    return names[Math.round((((this.heading() % 360) + 360) % 360) / 45) % 8];
+  });
   offline = signal(false);
 
   /** The closest bad-karma person inside the warning radius, if alerts are on. */

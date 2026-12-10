@@ -73,20 +73,48 @@ ion-fab.fab--raised {
   border-color: var(--ion-color-warning);
 }
 
-// turns with the device (compass sensor), top right over the map
+// compass (compass sensor), top right over the map
 .compass {
   position: absolute;
   top: var(--app-space-3);
   right: var(--app-space-3);
   z-index: 500;
-  width: 44px;
-  padding: var(--app-space-1) 0;
+  width: 48px;
+  height: 48px;
   border: var(--app-border-width) solid var(--ion-border-color);
   border-radius: 50%;
   background: var(--ion-card-background);
-  font-family: var(--app-font-display);
-  font-weight: 700;
-  line-height: 1.1;
-  text-align: center;
-  transition: transform 150ms linear; // fills the gaps between the 100 ms sensor updates
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transition: transform 150ms linear; // fills the gaps between the 100 ms sensor updates
+  }
+
+  &__north {
+    fill: var(--ion-color-primary);
+  }
+
+  &__south {
+    fill: var(--ion-color-medium);
+    opacity: 0.45;
+  }
+
+  &__pin {
+    fill: var(--ion-card-background);
+  }
+
+  &__n {
+    fill: var(--ion-color-primary);
+    font-family: var(--app-font-display);
+    font-size: 9px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    // turn around its own centre, so the letter stays upright
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 150ms linear;
+  }
 }

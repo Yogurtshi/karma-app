@@ -37,9 +37,14 @@
     </ion-chip>
   </div>
 
-  <!-- turns against the device so the arrow keeps pointing north -->
-  <div slot="fixed" class="compass" aria-label="Compass" [style.transform]="'rotate(' + -heading() + 'deg)'">
-    N<br />▲
+  <!-- the dial turns against the device so the needle keeps pointing north; the N turns back so it stays upright -->
+  <div slot="fixed" class="compass" role="img" [attr.aria-label]="'Compass: facing ' + facing()">
+    <svg viewBox="0 0 48 48" aria-hidden="true" [style.transform]="'rotate(' + -heading() + 'deg)'">
+      <polygon class="compass__north" points="24,11 29.5,25 18.5,25" />
+      <polygon class="compass__south" points="24,39 29.5,25 18.5,25" />
+      <circle class="compass__pin" cx="24" cy="25" r="2" />
+      <text class="compass__n" x="24" y="9" [style.transform]="'rotate(' + heading() + 'deg)'">N</text>
+    </svg>
   </div>
 
   <!-- only when a bad-karma person is inside the warning radius -->

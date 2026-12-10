@@ -33,4 +33,15 @@ describe('MapPage', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('names the direction you face for screen readers', () => {
+    component.heading.set(0);
+    expect(component.facing()).toBe('north');
+    component.heading.set(50);
+    expect(component.facing()).toBe('north-east');
+    component.heading.set(-90); // unwrapped angles can be negative
+    expect(component.facing()).toBe('west');
+    component.heading.set(725);
+    expect(component.facing()).toBe('north');
+  });
 });
