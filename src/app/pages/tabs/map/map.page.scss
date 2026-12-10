@@ -104,17 +104,4 @@ ion-fab.fab--raised {
   &__pin {
     fill: var(--ion-card-background);
   }
-
-  &__n {
-    fill: var(--ion-color-primary);
-    font-family: var(--app-font-display);
-    font-size: 9px;
-    font-weight: 700;
-    text-anchor: middle;
-    dominant-baseline: middle;
-    // turn around its own centre, so the letter stays upright
-    transform-box: fill-box;
-    transform-origin: center;
-    transition: transform 150ms linear;
-  }
 }
