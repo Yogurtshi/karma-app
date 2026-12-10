@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { LocationService } from '../../../services/location.service';
+import { NotificationService } from '../../../services/notification.service';
 import { ProfileService } from '../../../services/profile.service';
 import { SettingsService } from '../../../services/settings.service';
 
@@ -17,6 +18,7 @@ describe('MapPage', () => {
       providers: [
         provideRouter([]),
         { provide: LocationService, useValue: {} },
+        { provide: NotificationService, useValue: {} },
         { provide: ProfileService, useValue: {} },
         { provide: SettingsService, useValue: {} },
       ],

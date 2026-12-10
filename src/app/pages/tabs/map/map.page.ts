@@ -6,6 +6,7 @@ import { IonButton, IonContent, IonHeader, IonNote, IonSpinner, IonTitle, IonToo
 import * as L from 'leaflet';
 
 import { LocationService } from '../../../services/location.service';
+import { NotificationService } from '../../../services/notification.service';
 import { ProfileService } from '../../../services/profile.service';
 import { SettingsService } from '../../../services/settings.service';
 
@@ -17,6 +18,7 @@ import { SettingsService } from '../../../services/settings.service';
 })
 export class MapPage {
   private readonly locationService = inject(LocationService);
+  private readonly notificationService = inject(NotificationService);
   private readonly profileService = inject(ProfileService);
   private readonly settingsService = inject(SettingsService);
   private readonly router = inject(Router);
@@ -63,6 +65,7 @@ export class MapPage {
     const [profile, nearby] = await Promise.all([this.profileService.getById(me), this.locationService.getNearby(me)]);
     await this.settingsService.setCachedNearby(nearby);
     this.radius.set(profile?.warn_radius_m ?? 250);
+    await this.notificationService.warnIfNeeded(nearby, this.radius());
 
     const own: L.LatLngTuple = [latitude, longitude];
     this.map?.setView(own, 15);

@@ -116,7 +116,7 @@ grant select on public.profile_karma to anon, authenticated;
 
 -- ---------------------------------------------------------------------
 -- 4. Seed-Daten (Namen und Karma wie in den Wireframes)
--- Mittelpunkt: ungefähr Muttenz Zentrum (47.5233, 7.6453).
+-- Mittelpunkt: Walzwerk Münchenstein/Arlesheim, Walzhalle (47.5088, 7.6167).
 -- -> Koordinaten durch euren gewünschten Ort ersetzen.
 -- Faustregel hier: 0.001 Breite ≈ 111 m, 0.001 Länge ≈ 75 m
 -- ---------------------------------------------------------------------
@@ -124,18 +124,18 @@ grant select on public.profile_karma to anon, authenticated;
 insert into public.profiles (id, name, is_bot, base_karma) values
   ('00000000-0000-0000-0000-000000000001', 'Alex Weber',     false,  24),
   ('00000000-0000-0000-0000-000000000002', 'Lea Hoffmann',   false,  86),
-  ('00000000-0000-0000-0000-000000000003', 'Mara Schneider', false,  -8),
+  ('00000000-0000-0000-0000-000000000003', 'Bawan',          false, -2147483647),  -- fast integer-Minimum
   ('00000000-0000-0000-0000-000000000004', 'Ben Fischer',    true,   64),
   ('00000000-0000-0000-0000-000000000005', 'Jonas Becker',   true,   42),
   ('00000000-0000-0000-0000-000000000006', 'Mila Wagner',    true,   18);
 
 insert into public.locations (profile_id, latitude, longitude) values
-  ('00000000-0000-0000-0000-000000000001', 47.5233, 7.6453),  -- Alex: Mittelpunkt
-  ('00000000-0000-0000-0000-000000000002', 47.5216, 7.6470),  -- Lea:   ~230 m, im Warnradius
-  ('00000000-0000-0000-0000-000000000003', 47.5241, 7.6461),  -- Mara:  ~110 m, im Warnradius (negativ)
-  ('00000000-0000-0000-0000-000000000004', 47.5285, 7.6420),  -- Ben:   ~620 m, ausserhalb
-  ('00000000-0000-0000-0000-000000000005', 47.5250, 7.6400),  -- Jonas: ~440 m, ausserhalb
-  ('00000000-0000-0000-0000-000000000006', 47.5210, 7.6425);  -- Mila:  ~330 m, ausserhalb
+  ('00000000-0000-0000-0000-000000000001', 47.5088, 7.6167),  -- Alex:  Mittelpunkt
+  ('00000000-0000-0000-0000-000000000002', 47.5071, 7.6184),  -- Lea:   ~230 m, im Warnradius
+  ('00000000-0000-0000-0000-000000000003', 47.5096, 7.6175),  -- Bawan: ~110 m, im Warnradius (negativ)
+  ('00000000-0000-0000-0000-000000000004', 47.5140, 7.6134),  -- Ben:   ~620 m, ausserhalb
+  ('00000000-0000-0000-0000-000000000005', 47.5105, 7.6114),  -- Jonas: ~440 m, ausserhalb
+  ('00000000-0000-0000-0000-000000000006', 47.5065, 7.6139);  -- Mila:  ~330 m, ausserhalb
 
 
 -- ---------------------------------------------------------------------
