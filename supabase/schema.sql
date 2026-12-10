@@ -79,39 +79,66 @@ group by p.id;
 
 -- ---------------------------------------------------------------------
 -- 3. Row Level Security
--- Der Login ist simuliert, die App nutzt nur den anon-Key.
--- Deshalb dürfen alle Clients lesen und schreiben (in der Doku erwähnt).
+-- Der Login ist simuliert, die App nutzt nur den anon-Key. RLS kann deshalb
+-- nicht unterscheiden, welches Gerät welche Person ist ("nur eigene Daten"
+-- ginge erst mit Supabase Auth). Diese Regeln gelten aber für alle Clients:
+--   1. Bots sind schreibgeschützt (Profil und Standort)
+--   2. Über die API können keine Bots erstellt werden
+--   3. base_karma kann von der App weder gesetzt noch geändert werden
+--   4. Bots können nicht bewerten (bewertet werden können sie schon)
+--   5. updated_at setzt der Server, nicht die Uhr des Geräts
+-- Dazu kommen die Checks in den Tabellen: Bewertung nur +1/-1, sich selbst
+-- bewerten nicht möglich, eine Bewertung pro Paar.
 -- ---------------------------------------------------------------------
 
 alter table public.profiles  enable row level security;
 alter table public.locations enable row level security;
 alter table public.ratings   enable row level security;
 
--- profiles
-create policy "profiles: alle lesen"     on public.profiles for select to anon, authenticated using (true);
-create policy "profiles: alle erstellen" on public.profiles for insert to anon, authenticated with check (true);
-create policy "profiles: alle ändern"    on public.profiles for update to anon, authenticated using (true) with check (true);
-create policy "profiles: alle löschen"   on public.profiles for delete to anon, authenticated using (true);
+-- Hilfsfunktion: gehört diese id einer echten Person (kein Bot)?
+-- security definer + leerer search_path: liest profiles unabhängig von der RLS des Aufrufers
+create or replace function public.is_person(profile_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.profiles p where p.id = profile_id and not p.is_bot);
+$$;
 
--- locations
-create policy "locations: alle lesen"     on public.locations for select to anon, authenticated using (true);
-create policy "locations: alle erstellen" on public.locations for insert to anon, authenticated with check (true);
-create policy "locations: alle ändern"    on public.locations for update to anon, authenticated using (true) with check (true);
-create policy "locations: alle löschen"   on public.locations for delete to anon, authenticated using (true);
+-- profiles: alle lesen; nur echte Personen erstellen, ändern, löschen (Regeln 1 + 2)
+create policy "profiles: alle lesen"           on public.profiles for select to anon, authenticated using (true);
+create policy "profiles: nur Personen erstellen" on public.profiles for insert to anon, authenticated with check (not is_bot);
+create policy "profiles: nur Personen ändern"    on public.profiles for update to anon, authenticated using (not is_bot) with check (not is_bot);
+create policy "profiles: nur Personen löschen"   on public.profiles for delete to anon, authenticated using (not is_bot);
 
--- ratings
-create policy "ratings: alle lesen"     on public.ratings for select to anon, authenticated using (true);
-create policy "ratings: alle erstellen" on public.ratings for insert to anon, authenticated with check (true);
-create policy "ratings: alle ändern"    on public.ratings for update to anon, authenticated using (true) with check (true);
-create policy "ratings: alle löschen"   on public.ratings for delete to anon, authenticated using (true);
+-- locations: alle lesen; nur den Standort echter Personen schreiben (Regel 1)
+create policy "locations: alle lesen"              on public.locations for select to anon, authenticated using (true);
+create policy "locations: nur Personen erstellen"  on public.locations for insert to anon, authenticated with check (public.is_person(profile_id));
+create policy "locations: nur Personen ändern"     on public.locations for update to anon, authenticated using (public.is_person(profile_id)) with check (public.is_person(profile_id));
+create policy "locations: nur Personen löschen"    on public.locations for delete to anon, authenticated using (public.is_person(profile_id));
 
--- API-Zugriff (Data API) auf Tabellen und View erlauben.
--- Nötig, falls "Grant API access to new tables automatically" beim Erstellen
--- des Projekts nicht angehakt war. Schadet nicht, wenn es angehakt war.
-grant select, insert, update, delete on public.profiles  to anon, authenticated;
-grant select, insert, update, delete on public.locations to anon, authenticated;
-grant select, insert, update, delete on public.ratings   to anon, authenticated;
-grant select on public.profile_karma to anon, authenticated;
+-- ratings: alle lesen; nur Personen bewerten (Regel 4)
+create policy "ratings: alle lesen"             on public.ratings for select to anon, authenticated using (true);
+create policy "ratings: nur Personen erstellen" on public.ratings for insert to anon, authenticated with check (public.is_person(from_profile_id));
+create policy "ratings: nur Personen ändern"    on public.ratings for update to anon, authenticated using (public.is_person(from_profile_id)) with check (public.is_person(from_profile_id));
+create policy "ratings: nur Personen löschen"   on public.ratings for delete to anon, authenticated using (public.is_person(from_profile_id));
+
+-- API-Zugriff (Data API). Nur die Spalten, die die App wirklich schreibt (Regeln 2 + 3):
+-- profiles: name + warn_radius_m (is_bot, base_karma bleiben auf dem Standardwert)
+-- ratings:  ändern nur value (wer wen bewertet, bleibt fest)
+grant select on public.profiles, public.locations, public.ratings, public.profile_karma to anon, authenticated;
+grant insert (name, warn_radius_m), update (name, warn_radius_m) on public.profiles to anon, authenticated;
+grant delete on public.profiles to anon, authenticated;
+grant insert, update, delete on public.locations to anon, authenticated;  -- die App schreibt per Upsert alle Spalten; Regel 1 schützt die Bots
+grant insert (from_profile_id, to_profile_id, value), update (value), delete on public.ratings to anon, authenticated;
+grant execute on function public.is_person(uuid) to anon, authenticated;
+
+-- Regel 5: Zeitstempel vom Server (die Emulator-Uhr stand z. B. auf dem 4. Dezember)
+create trigger locations_set_updated_at
+  before insert or update on public.locations
+  for each row execute function public.set_updated_at();
 
 
 -- ---------------------------------------------------------------------
