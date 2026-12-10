@@ -6,6 +6,15 @@ const SHAKE_THRESHOLD = 25;
 const COOLDOWN_MS = 2000;
 const HEADING_INTERVAL_MS = 100;
 
+/**
+ * Turns a 0–360° heading into a continuous angle close to the previous one,
+ * so a CSS transition from 359° to 1° turns 2° instead of 358° the long way round.
+ */
+export function unwrapAngle(previous: number, heading: number): number {
+  const delta = ((((heading - previous) % 360) + 540) % 360) - 180; // -180 … 180
+  return previous + delta;
+}
+
 @Service()
 export class SensorService {
   private lastShake = 0;

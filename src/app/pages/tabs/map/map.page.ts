@@ -27,7 +27,7 @@ import { type NearbyPerson } from '../../../models/location.model';
 import { LocationService, RATING_RADIUS_M } from '../../../services/location.service';
 import { NotificationService, warningText } from '../../../services/notification.service';
 import { ProfileService } from '../../../services/profile.service';
-import { SensorService } from '../../../services/sensor.service';
+import { SensorService, unwrapAngle } from '../../../services/sensor.service';
 import { SettingsService } from '../../../services/settings.service';
 import { botSvg } from '../../../shared/bot-face';
 
@@ -67,15 +67,10 @@ export class MapPage {
   private stopShake?: () => Promise<void>;
   private stopHeading?: () => Promise<void>;
   private stopNetwork?: () => Promise<void>;
-  // view cone on «You»: a 60° wedge, rotated around its bottom tip (= own position)
+  // view cone on «You»: a soft beam, rotated around its bottom tip (= own position), styled in theme/map.scss
   private readonly cone = L.marker([0, 0], {
     interactive: false,
-    icon: L.divIcon({
-      className: '',
-      iconSize: [60, 60],
-      iconAnchor: [30, 60],
-      html: '<div style="width:60px;height:60px;transform-origin:50% 100%;background:conic-gradient(from -30deg at 50% 100%, rgba(var(--ion-color-primary-rgb),.4) 0 60deg, transparent 0)"></div>',
-    }),
+    icon: L.divIcon({ className: 'view-cone', html: '<span></span>', iconSize: [96, 96], iconAnchor: [48, 96] }),
   });
 
   radius = signal(250);
@@ -111,7 +106,8 @@ export class MapPage {
     this.map.invalidateSize();
     this.stopShake = await this.sensorService.watchShake(() => this.load());
     this.stopHeading = await this.sensorService.watchHeading((heading) => {
-      this.heading.set(heading);
+      // continuous angle, so the CSS transition always turns the short way
+      this.heading.update((previous) => unwrapAngle(previous, heading));
       this.rotateCone();
     });
     const network = await Network.addListener('networkStatusChange', ({ connected }) => {
@@ -207,7 +203,7 @@ export class MapPage {
   }
 
   private rotateCone(): void {
-    const wedge = this.cone.getElement()?.firstElementChild as HTMLElement | null;
+    const wedge = this.cone.getElement()?.firstElementChild as HTMLElement | null | undefined;
     if (wedge) wedge.style.transform = `rotate(${this.heading()}deg)`;
   }
 }

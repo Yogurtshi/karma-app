@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { SensorService } from './sensor.service';
+import { SensorService, unwrapAngle } from './sensor.service';
 
 describe('SensorService', () => {
   let service: SensorService;
@@ -32,5 +32,11 @@ describe('SensorService', () => {
     expect(service.toHeading(10, 1000)).toBe(350);
     expect(service.toHeading(20, 1050)).toBeNull();
     expect(service.toHeading(20, 1100)).toBe(340);
+  });
+
+  it('always takes the short way round', () => {
+    expect(unwrapAngle(350, 10)).toBe(370); // +20, not -340
+    expect(unwrapAngle(10, 350)).toBe(-10); // -20, not +340
+    expect(unwrapAngle(720, 90)).toBe(810); // keeps counting after several turns
   });
 });

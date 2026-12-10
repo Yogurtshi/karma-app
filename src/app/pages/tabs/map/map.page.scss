@@ -88,4 +88,5 @@ ion-fab.fab--raised {
   font-weight: 700;
   line-height: 1.1;
   text-align: center;
+  transition: transform 150ms linear; // fills the gaps between the 100 ms sensor updates
 }
