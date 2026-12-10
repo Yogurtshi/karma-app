@@ -45,8 +45,10 @@ export class ProfilePage {
 
   profile = signal<Profile | null>(null);
   karma = signal(0);
+  darkMode = signal(false);
 
   async ionViewWillEnter(): Promise<void> {
+    this.darkMode.set(await this.settingsService.getDarkMode());
     const id = await this.settingsService.getProfileId();
     if (!id) return;
 
@@ -57,6 +59,12 @@ export class ProfilePage {
 
     this.profile.set(profile);
     this.karma.set(me?.karma ?? 0);
+  }
+
+  async setDarkMode(on: boolean): Promise<void> {
+    this.darkMode.set(on);
+    document.documentElement.classList.toggle('ion-palette-dark', on);
+    await this.settingsService.setDarkMode(on);
   }
 
   async switchProfile(): Promise<void> {

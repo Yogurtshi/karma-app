@@ -12,7 +12,12 @@ describe('ProfilePage', () => {
   let component: ProfilePage;
   let fixture: ComponentFixture<ProfilePage>;
   const profileService = { getById: vi.fn(), getAllWithKarma: vi.fn(), delete: vi.fn() };
-  const settingsService = { getProfileId: vi.fn(async () => 'me'), clearProfileId: vi.fn() };
+  const settingsService = {
+    getProfileId: vi.fn(async () => 'me'),
+    clearProfileId: vi.fn(),
+    getDarkMode: vi.fn(async () => false),
+    setDarkMode: vi.fn(),
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -37,5 +42,13 @@ describe('ProfilePage', () => {
     expect(profileService.delete).toHaveBeenCalledWith('me');
     expect(settingsService.clearProfileId).toHaveBeenCalled();
     expect(navigate).toHaveBeenCalledWith('/login');
+  });
+
+  it('switches dark mode on the page and saves it', async () => {
+    await component.setDarkMode(true);
+    expect(document.documentElement.classList.contains('ion-palette-dark')).toBe(true);
+    expect(settingsService.setDarkMode).toHaveBeenCalledWith(true);
+    await component.setDarkMode(false);
+    expect(document.documentElement.classList.contains('ion-palette-dark')).toBe(false);
   });
 });
