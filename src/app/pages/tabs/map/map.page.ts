@@ -1,16 +1,79 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
+import type { ElementRef } from '@angular/core';
+import { inject, signal, Component, viewChild } from '@angular/core';
+import { Router } from '@angular/router';
+import { IonButton, IonContent, IonHeader, IonNote, IonTitle, IonToolbar } from '@ionic/angular';
+import * as L from 'leaflet';
+
+import { LocationService } from '../../../services/location.service';
+import { ProfileService } from '../../../services/profile.service';
+import { SettingsService } from '../../../services/settings.service';
+
+// shortcut: fixed position (Muttenz centre), replaced by Geolocation in task 04-device/01
+const OWN_POSITION = { latitude: 47.5233, longitude: 7.6453 };
 
 @Component({
   selector: 'app-map',
   templateUrl: './map.page.html',
   styleUrls: ['./map.page.scss'],
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule],
+  imports: [IonButton, IonContent, IonHeader, IonNote, IonTitle, IonToolbar],
 })
-export class MapPage implements OnInit {
-  constructor() {}
+export class MapPage {
+  private readonly locationService = inject(LocationService);
+  private readonly profileService = inject(ProfileService);
+  private readonly settingsService = inject(SettingsService);
+  private readonly router = inject(Router);
 
-  ngOnInit() {}
+  private readonly mapElement = viewChild.required<ElementRef<HTMLElement>>('map');
+  private map?: L.Map;
+  private readonly layers = L.layerGroup();
+
+  radius = signal(250);
+
+  async ionViewDidEnter(): Promise<void> {
+    // create once and reuse; Ionic caches the page, so this runs on every visit
+    if (!this.map) {
+      const own: L.LatLngTuple = [OWN_POSITION.latitude, OWN_POSITION.longitude];
+      this.map = L.map(this.mapElement().nativeElement).setView(own, 15);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap',
+      }).addTo(this.map);
+      this.layers.addTo(this.map);
+    }
+    // the page has its real size only now, otherwise tiles stay grey
+    this.map.invalidateSize();
+    await this.load();
+  }
+
+  async load(): Promise<void> {
+    const me = await this.settingsService.getProfileId();
+    if (!me) return;
+
+    await this.locationService.upsertOwn(me, OWN_POSITION.latitude, OWN_POSITION.longitude);
+    const [profile, nearby] = await Promise.all([this.profileService.getById(me), this.locationService.getNearby(me)]);
+    await this.settingsService.setCachedNearby(nearby);
+    this.radius.set(profile?.warn_radius_m ?? 250);
+
+    const own: L.LatLngTuple = [OWN_POSITION.latitude, OWN_POSITION.longitude];
+    this.layers.clearLayers();
+    L.circle(own, { radius: this.radius(), color: 'gray', weight: 1, fill: false }).addTo(this.layers);
+    L.circleMarker(own, { radius: 8, color: '#3b5998', fillOpacity: 1 })
+      .bindTooltip('You', { permanent: true, direction: 'bottom' })
+      .addTo(this.layers);
+
+    for (const p of nearby) {
+      const color = p.karma < 0 ? 'crimson' : 'seagreen';
+      // textContent, not HTML: names are user input
+      const label = document.createElement('span');
+      const karma = document.createElement('b');
+      label.textContent = `${p.name} `;
+      karma.textContent = `${p.karma > 0 ? '+' : ''}${p.karma}`;
+      karma.style.color = color;
+      label.append(karma);
+      L.circleMarker([p.latitude, p.longitude], { radius: 7, color, fillOpacity: 0.8 })
+        .bindTooltip(label, { permanent: true, direction: 'top' })
+        .on('click', () => this.router.navigateByUrl(`/person/${p.profile_id}`))
+        .addTo(this.layers);
+    }
+  }
 }

@@ -1,4 +1,11 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
+import { LocationService } from '../../../services/location.service';
+import { ProfileService } from '../../../services/profile.service';
+import { SettingsService } from '../../../services/settings.service';
+
 import { MapPage } from './map.page';
 
 describe('MapPage', () => {
@@ -6,6 +13,14 @@ describe('MapPage', () => {
   let fixture: ComponentFixture<MapPage>;
 
   beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: LocationService, useValue: {} },
+        { provide: ProfileService, useValue: {} },
+        { provide: SettingsService, useValue: {} },
+      ],
+    });
     fixture = TestBed.createComponent(MapPage);
     component = fixture.componentInstance;
     fixture.detectChanges();
