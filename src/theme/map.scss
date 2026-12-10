@@ -1,0 +1,67 @@
+// Global styles for Leaflet (map page).
+// Leaflet creates its DOM itself, so component styles can't reach it.
+// Import this file in global.scss.
+
+.leaflet-container {
+  background: var(--ion-background-color);
+  font-family: var(--ion-font-family);
+}
+
+// Night mode: OSM only has light tiles, so darken them with a filter.
+// Markers are in another pane and keep their real colours.
+.ion-palette-dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6);
+}
+
+.leaflet-container .leaflet-control-attribution {
+  background: rgba(var(--ion-background-color-rgb), 0.8);
+  color: var(--ion-color-medium);
+  font-size: 10px;
+
+  a {
+    color: var(--ion-color-secondary);
+  }
+}
+
+// You: a primary dot with a thick ring, so it reads differently from the bots
+.me-marker span {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ion-color-primary);
+  border: 4px solid var(--ion-card-background);
+  box-shadow: 0 0 0 2px var(--ion-color-primary);
+}
+
+// Bots: the face SVG, with a thick outline so they stand out on busy streets
+.bot-marker {
+  background: none;
+  border: none;
+
+  svg {
+    display: block;
+  }
+
+  svg rect {
+    stroke: var(--ion-card-background);
+    stroke-width: 6;
+  }
+}
+
+// Warning radius around you
+.warning-radius {
+  stroke: var(--ion-color-warning);
+  stroke-width: 3;
+  stroke-dasharray: 8 8;
+  fill: var(--ion-color-warning);
+  fill-opacity: 0.08;
+}
+
+// Rating radius (100 m): you can only rate people inside this circle
+.rating-radius {
+  stroke: var(--ion-color-success);
+  stroke-width: 2;
+  stroke-dasharray: 3 6;
+  fill: none;
+}

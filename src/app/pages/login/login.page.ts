@@ -1,7 +1,8 @@
 import { inject, Component, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { IonButton, IonContent, IonHeader, IonItem, IonLabel, IonList, IonNote, IonTitle, IonToolbar } from '@ionic/angular';
+import { IonButton, IonContent, IonHeader, IonItem, IonLabel, IonList, IonTitle, IonToolbar } from '@ionic/angular';
 
+import { BotAvatarComponent } from '../../components/bot-avatar/bot-avatar.component';
 import { type ProfileKarma } from '../../models/profile.model';
 import { ProfileService } from '../../services/profile.service';
 import { SettingsService } from '../../services/settings.service';
@@ -10,7 +11,18 @@ import { SettingsService } from '../../services/settings.service';
   selector: 'app-login',
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.scss'],
-  imports: [IonButton, IonContent, IonHeader, IonItem, IonLabel, IonList, IonNote, IonTitle, IonToolbar, RouterLink],
+  imports: [
+    BotAvatarComponent,
+    IonButton,
+    IonContent,
+    IonHeader,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonTitle,
+    IonToolbar,
+    RouterLink,
+  ],
 })
 export class LoginPage {
   private readonly profileService = inject(ProfileService);

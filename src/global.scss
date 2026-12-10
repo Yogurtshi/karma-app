@@ -36,17 +36,23 @@
 @import '@ionic/angular/css/palettes/dark.class.css';
 /* @import '@ionic/angular/css/palettes/dark.system.css'; */
 
+// Leaflet map styles (markers, night tiles, warning radius)
+@import 'theme/map';
+
 /* ---------- Typography ---------- */
 body {
-  font-feature-settings: 'tnum' 1; // numbers line up (rankings, distances)
+  font-feature-settings: 'tnum' 1; // numbers line up in the ranking
   -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
-h3 {
-  font-weight: 700;
-  letter-spacing: -0.01em;
+h3,
+ion-title,
+ion-list-header {
+  font-family: var(--app-font-display);
+  font-weight: 600;
+  letter-spacing: 0;
   line-height: 1.2;
 }
 
@@ -61,70 +67,122 @@ h3 {
 }
 
 p {
-  line-height: 1.5;
-  max-width: 65ch;
+  line-height: 1.55;
+  max-width: 60ch;
 }
 
-/* ---------- Ionic components, styled through their CSS variables ---------- */
-ion-toolbar {
-  --border-width: 0;
-  --padding-start: var(--app-space-2);
-  --padding-end: var(--app-space-2);
-}
-
-ion-title {
-  font-weight: 700;
-}
-
+/* ---------- Chunky buttons ----------
+   A solid "lip" under each button (shade colour) that squashes when pressed,
+   like a game button. Ionic sets --ion-color-shade on buttons with a color. */
 ion-button {
   --border-radius: var(--app-radius-md);
-  --box-shadow: none;
-  min-height: 48px; // comfortable touch target
+  --box-shadow: 0 4px 0 var(--ion-color-shade, var(--ion-color-primary-shade));
+  --padding-top: var(--app-space-3);
+  --padding-bottom: var(--app-space-3);
+  min-height: 52px;
+  margin-bottom: var(--app-space-2); // room for the lip
+  font-family: var(--app-font-display);
+  font-size: var(--app-text-md);
   font-weight: 600;
-  text-transform: none; // MD mode uppercases buttons by default
+  text-transform: none;
   letter-spacing: 0;
+  transition: transform var(--app-press);
 }
 
+ion-button.ion-activated {
+  transform: translateY(3px);
+  --box-shadow: 0 1px 0 var(--ion-color-shade, var(--ion-color-primary-shade));
+}
+
+ion-button[fill='outline'],
+ion-button[fill='clear'] {
+  --box-shadow: none;
+  --border-width: var(--app-border-width);
+}
+
+/* ---------- Surfaces: thick soft outlines, no shadows ---------- */
 ion-card {
   --background: var(--ion-card-background);
+  border: var(--app-border-width) solid var(--ion-border-color);
   border-radius: var(--app-radius-md);
-  border: 1px solid var(--ion-border-color);
-  box-shadow: none; // borders instead of shadows: calmer, works in dark mode too
+  box-shadow: none;
   margin: var(--app-space-4);
 }
 
 ion-list[inset='true'],
 ion-list.list-inset {
+  border: var(--app-border-width) solid var(--ion-border-color);
   border-radius: var(--app-radius-md);
-  border: 1px solid var(--ion-border-color);
 }
 
 ion-item {
-  --min-height: 52px;
+  --min-height: 56px;
   --border-color: var(--ion-border-color);
 }
 
 ion-note:not(.ion-color) {
-  // only plain notes; [color]="success" etc. must keep their colour
+  // only plain notes; [color]="success" etc. keep their colour
   color: var(--ion-color-medium);
   font-size: var(--app-text-sm);
 }
 
 ion-chip {
   border-radius: var(--app-radius-sm);
+  font-weight: 700;
+}
+
+ion-toolbar {
+  --border-width: 0;
+}
+
+ion-tab-bar {
+  --border: var(--app-border-width) solid var(--ion-border-color);
+  height: 64px;
+}
+
+ion-tab-button {
+  font-family: var(--app-font-display);
+  font-weight: 600;
 }
 
 ion-modal {
   --border-radius: var(--app-radius-lg);
 }
 
-ion-tab-bar {
-  border-top: 1px solid var(--ion-border-color);
+ion-segment {
+  border-radius: var(--app-radius-sm);
+}
+
+/* ---------- Karma pill (person, leaderboard, profile) ---------- */
+.karma-pill {
+  font-family: var(--app-font-display);
+  font-size: var(--app-text-lg);
+  font-weight: 700;
+  padding: var(--app-space-1) var(--app-space-4);
+  border-radius: var(--app-radius-sm);
+  color: var(--ion-color-medium);
+  background: rgba(var(--ion-color-medium-rgb), 0.14);
+  white-space: nowrap;
+
+  &--small {
+    font-size: var(--app-text-sm);
+    padding: 2px var(--app-space-3);
+  }
+
+  &--good {
+    color: var(--ion-color-success);
+    background: rgba(var(--ion-color-success-rgb), 0.14);
+  }
+
+  &--bad {
+    color: var(--ion-color-danger);
+    background: rgba(var(--ion-color-danger-rgb), 0.14);
+  }
 }
 
 /* ---------- Accessibility ---------- */
 :focus-visible {
-  outline: 2px solid var(--ion-color-primary);
+  outline: 3px solid var(--ion-color-primary);
   outline-offset: 2px;
 }
 

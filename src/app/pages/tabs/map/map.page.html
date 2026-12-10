@@ -1,23 +1,62 @@
-<ion-header>
+<ion-header class="ion-no-border">
   <ion-toolbar>
-    <ion-title>Map</ion-title>
+    <ion-title>Nearby</ion-title>
+    <ion-buttons slot="end">
+      <!-- shaking the phone does the same; this button is for the browser and for people who can't shake -->
+      <ion-button (click)="load()" aria-label="Look again">
+        <ion-icon slot="icon-only" name="refresh" />
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  @if (offline()) {
-  <p class="offline">Offline – showing last loaded data</p>
-  } @if (status() === 'loading') {
-  <p><ion-spinner name="dots" /> Finding your location…</p>
-  } @else if (status() === 'unavailable') {
-  <p>Location unavailable</p>
-  }
-  <div class="map-wrap">
-    <div #map class="map"></div>
-    <!-- turns against the device so the arrow keeps pointing north -->
-    <div class="compass" aria-label="Compass" [style.transform]="'rotate(' + -heading() + 'deg)'">N<br />▲</div>
+<ion-content [fullscreen]="true" [scrollY]="false">
+  <div #map class="map"></div>
+
+  <!-- status chip floating over the map -->
+  <div slot="fixed" class="map-status">
+    @if (offline()) {
+    <ion-chip class="offline">
+      <ion-icon name="cloud-offline-outline" aria-hidden="true" />
+      <ion-label>You're offline. Showing the last loaded people.</ion-label>
+    </ion-chip>
+    }
+    <ion-chip>
+      @if (status() === 'loading') {
+      <ion-spinner name="dots" />
+      <ion-label>Finding your location…</ion-label>
+      } @else if (status() === 'unavailable') {
+      <ion-label>Location unavailable</ion-label>
+      } @else {
+      <ion-icon name="people-outline" aria-hidden="true" />
+      <ion-label>
+        @if (nearby().length === 0) { No one nearby. Shake your phone to look again. } @else { {{ nearby().length }}
+        nearby }
+      </ion-label>
+      }
+    </ion-chip>
   </div>
-  <ion-note>Alert radius {{ radius() }} m · rate people within {{ ratingRadius }} m (dashed circle)</ion-note>
-  <ion-button expand="block" fill="outline" (click)="load()">Reload</ion-button>
-  <ion-note>or shake your device</ion-note>
+
+  <!-- turns against the device so the arrow keeps pointing north -->
+  <div slot="fixed" class="compass" aria-label="Compass" [style.transform]="'rotate(' + -heading() + 'deg)'">
+    N<br />▲
+  </div>
+
+  <!-- only when a bad-karma person is inside the warning radius -->
+  @if (warning(); as w) {
+  <ion-card slot="fixed" class="warning-card" role="alert">
+    <app-bot-avatar [botId]="w.profile_id" [karma]="w.karma" [name]="w.name" [size]="48" />
+    <div class="warning-card__text">
+      <strong>Watch out</strong>
+      <span>{{ warningText(w) }}</span>
+    </div>
+    <ion-button size="small" color="warning" [routerLink]="['/person', w.profile_id]">View</ion-button>
+  </ion-card>
+  }
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end" [class.fab--raised]="warning()">
+    <ion-fab-button color="light" (click)="recenter()" aria-label="Back to my position">
+      <ion-icon name="locate" />
+    </ion-fab-button>
+  </ion-fab>
 </ion-content>

@@ -1,28 +1,84 @@
-<ion-header>
+<ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-title>Leaderboard</ion-title>
   </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [value]="order()" (ionChange)="order.set($any($event.detail.value))" aria-label="Sort order">
+      <ion-segment-button value="top"><ion-label>Best karma</ion-label></ion-segment-button>
+      <ion-segment-button value="bottom"><ion-label>Worst karma</ion-label></ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
+<ion-content>
   <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
     <ion-refresher-content />
   </ion-refresher>
 
-  <ion-segment [value]="order()" (ionChange)="order.set($any($event.detail.value))">
-    <ion-segment-button value="top"><ion-label>Top</ion-label></ion-segment-button>
-    <ion-segment-button value="bottom"><ion-label>Bottom</ion-label></ion-segment-button>
-  </ion-segment>
+  <!-- podium for the first three: 2nd, 1st, 3rd, like a real podium -->
+  @if (podium().length === 3) {
+  <section class="podium" [class.podium--bottom]="order() === 'bottom'">
+    @for (entry of podiumOrder(); track entry.person.profile_id) {
+    <a
+      class="podium__place"
+      [class.podium__place--first]="entry.rank === 1"
+      [routerLink]="['/person', entry.person.profile_id]"
+    >
+      <app-bot-avatar
+        [botId]="entry.person.profile_id"
+        [karma]="entry.person.karma"
+        [name]="entry.person.name"
+        [size]="entry.rank === 1 ? 80 : 60"
+      />
+      <span class="podium__name">{{ entry.person.name }}</span>
+      <span
+        class="karma-pill"
+        [class.karma-pill--good]="entry.person.karma > 0"
+        [class.karma-pill--bad]="entry.person.karma < 0"
+      >
+        {{ entry.person.karma > 0 ? '+' : '' }}{{ entry.person.karma }}
+      </span>
+      <span class="podium__step">{{ entry.rank }}</span>
+    </a>
+    }
+  </section>
+  }
 
-  <ion-list>
-    @for (p of shown(); track p.profile_id; let i = $index) {
-    <ion-item button [routerLink]="['/person', p.profile_id]" [class.me]="p.profile_id === myId()">
-      <ion-note slot="start">{{ i + 1 }}</ion-note>
+  <ion-list inset="true">
+    @for (p of rest(); track p.profile_id; let i = $index) {
+    <ion-item
+      button
+      [routerLink]="['/person', p.profile_id]"
+      [detail]="false"
+      [lines]="$last ? 'none' : 'full'"
+      [class.me]="p.profile_id === myId()"
+    >
+      <span class="rank" slot="start">{{ i + 4 }}</span>
+      <app-bot-avatar slot="start" [botId]="p.profile_id" [karma]="p.karma" [name]="p.name" [size]="40" />
       <ion-label>{{ p.name }}{{ p.profile_id === myId() ? ' (You)' : '' }}</ion-label>
-      <ion-note slot="end" [color]="p.karma < 0 ? 'danger' : 'success'">
+      <span
+        slot="end"
+        class="karma-pill karma-pill--small"
+        [class.karma-pill--good]="p.karma > 0"
+        [class.karma-pill--bad]="p.karma < 0"
+      >
         {{ p.karma > 0 ? '+' : '' }}{{ p.karma }}
-      </ion-note>
+      </span>
     </ion-item>
     }
   </ion-list>
 </ion-content>
+
+<!-- your own place, always visible -->
+@if (me(); as m) {
+<ion-footer class="ion-no-border">
+  <ion-toolbar>
+    <div class="you">
+      <app-bot-avatar [botId]="m.profile_id" [karma]="m.karma" name="You" [size]="40" />
+      <span class="you__text">
+        You're <strong>#{{ m.rank }}</strong> with {{ m.karma > 0 ? '+' : '' }}{{ m.karma }} karma
+      </span>
+    </div>
+  </ion-toolbar>
+</ion-footer>
+}

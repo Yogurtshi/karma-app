@@ -1,23 +1,57 @@
 import type { ElementRef } from '@angular/core';
-import { inject, signal, Component, viewChild } from '@angular/core';
-import { Router } from '@angular/router';
+import { computed, inject, signal, Component, viewChild } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { Geolocation, type Position } from '@capacitor/geolocation';
 import { Network } from '@capacitor/network';
-import { IonButton, IonContent, IonHeader, IonNote, IonSpinner, IonTitle, IonToolbar } from '@ionic/angular';
+import {
+  IonButton,
+  IonButtons,
+  IonCard,
+  IonChip,
+  IonContent,
+  IonFab,
+  IonFabButton,
+  IonHeader,
+  IonIcon,
+  IonLabel,
+  IonSpinner,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { cloudOfflineOutline, locate, peopleOutline, refresh } from 'ionicons/icons';
 import * as L from 'leaflet';
 
+import { BotAvatarComponent } from '../../../components/bot-avatar/bot-avatar.component';
 import { type NearbyPerson } from '../../../models/location.model';
 import { LocationService, RATING_RADIUS_M } from '../../../services/location.service';
-import { NotificationService } from '../../../services/notification.service';
+import { NotificationService, warningText } from '../../../services/notification.service';
 import { ProfileService } from '../../../services/profile.service';
 import { SensorService } from '../../../services/sensor.service';
 import { SettingsService } from '../../../services/settings.service';
+import { botSvg } from '../../../shared/bot-face';
 
 @Component({
   selector: 'app-map',
   templateUrl: './map.page.html',
   styleUrls: ['./map.page.scss'],
-  imports: [IonButton, IonContent, IonHeader, IonNote, IonSpinner, IonTitle, IonToolbar],
+  imports: [
+    BotAvatarComponent,
+    IonButton,
+    IonButtons,
+    IonCard,
+    IonChip,
+    IonContent,
+    IonFab,
+    IonFabButton,
+    IonHeader,
+    IonIcon,
+    IonLabel,
+    IonSpinner,
+    IonTitle,
+    IonToolbar,
+    RouterLink,
+  ],
 })
 export class MapPage {
   private readonly locationService = inject(LocationService);
@@ -45,15 +79,27 @@ export class MapPage {
   });
 
   radius = signal(250);
-  readonly ratingRadius = RATING_RADIUS_M;
+  alertsOn = signal(true);
+  nearby = signal<NearbyPerson[]>([]);
+  own = signal<L.LatLngTuple | null>(null);
   status = signal<'loading' | 'ok' | 'unavailable'>('loading');
   heading = signal(0);
   offline = signal(false);
 
+  /** The closest bad-karma person inside the warning radius, if alerts are on. */
+  readonly warning = computed(() =>
+    this.alertsOn() ? this.notificationService.dangers(this.nearby(), this.radius())[0] : undefined,
+  );
+  readonly warningText = warningText;
+
+  constructor() {
+    addIcons({ refresh, locate, peopleOutline, cloudOfflineOutline });
+  }
+
   async ionViewDidEnter(): Promise<void> {
     // create once and reuse; Ionic caches the page, so this runs on every visit
     if (!this.map) {
-      this.map = L.map(this.mapElement().nativeElement);
+      this.map = L.map(this.mapElement().nativeElement, { zoomControl: false });
       // tile.openstreetmap.org blocks requests from the Android WebView, the German OSM server does not
       L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
         maxZoom: 19,
@@ -83,6 +129,7 @@ export class MapPage {
     await this.stopNetwork?.();
   }
 
+  /** Look again: same as shaking the phone. */
   async load(): Promise<void> {
     const me = await this.settingsService.getProfileId();
     if (!me) return;
@@ -114,37 +161,47 @@ export class MapPage {
     } else {
       nearby = await this.settingsService.getCachedNearby();
     }
-    await this.notificationService.warnIfNeeded(nearby, this.radius());
+    this.nearby.set(nearby);
+    this.alertsOn.set(await this.settingsService.getAlertsOn());
+    if (this.alertsOn()) await this.notificationService.warnIfNeeded(nearby, this.radius());
 
     const own: L.LatLngTuple = [latitude, longitude];
-    this.map?.setView(own, 15);
+    this.own.set(own);
+    this.map?.setView(own, 16);
+    this.draw(own, nearby);
+  }
+
+  recenter(): void {
+    const own = this.own();
+    if (own) this.map?.setView(own, 16);
+  }
+
+  private draw(own: L.LatLngTuple, nearby: NearbyPerson[]): void {
     this.layers.clearLayers();
-    L.circle(own, { radius: this.radius(), color: 'gray', weight: 1, fill: false }).addTo(this.layers);
+    // circles are styled in theme/map.scss (Leaflet's SVG can't read CSS variables from options)
+    L.circle(own, { radius: this.radius(), className: 'warning-radius', interactive: false }).addTo(this.layers);
+    L.circle(own, { radius: RATING_RADIUS_M, className: 'rating-radius', interactive: false }).addTo(this.layers);
     this.cone.setLatLng(own).addTo(this.layers);
     this.rotateCone();
-    // Leaflet draws SVG attributes, which can't use CSS variables, so read the theme colours here
-    const css = getComputedStyle(document.documentElement);
-    const theme = (name: string) => css.getPropertyValue(`--ion-color-${name}`).trim();
-    // second, smaller circle: who you can rate
-    L.circle(own, { radius: RATING_RADIUS_M, color: theme('success'), weight: 1, dashArray: '4 4', fill: false }).addTo(
-      this.layers,
-    );
-    L.circleMarker(own, { radius: 8, color: theme('primary'), fillOpacity: 1 })
-      .bindTooltip('You', { permanent: true, direction: 'bottom' })
-      .addTo(this.layers);
+    L.marker(own, {
+      icon: L.divIcon({ className: 'me-marker', html: '<span></span>', iconSize: [24, 24] }),
+      keyboard: false,
+      title: 'You',
+    }).addTo(this.layers);
 
     for (const p of nearby) {
-      const color = theme(p.karma < 0 ? 'danger' : 'success');
-      // textContent, not HTML: names are user input
-      const label = document.createElement('span');
-      const karma = document.createElement('b');
-      label.textContent = `${p.name} `;
-      karma.textContent = `${p.karma > 0 ? '+' : ''}${p.karma}`;
-      karma.style.color = color;
-      label.append(karma);
-      L.circleMarker([p.latitude, p.longitude], { radius: 7, color, fillOpacity: 0.8 })
-        .bindTooltip(label, { permanent: true, direction: 'top', interactive: true }) // tapping the name opens the person too
-        .on('click', () => this.router.navigateByUrl(`/person/${p.profile_id}`))
+      L.marker([p.latitude, p.longitude], {
+        icon: L.divIcon({
+          className: 'bot-marker',
+          // only the id and the karma number go into the HTML, never the name (user input)
+          html: botSvg(p.profile_id, p.karma, 44),
+          iconSize: [44, 44],
+          iconAnchor: [22, 22],
+        }),
+        title: `${p.name}, karma ${p.karma}`,
+        alt: p.name,
+      })
+        .on('click', () => this.router.navigate(['/person', p.profile_id]))
         .addTo(this.layers);
     }
   }

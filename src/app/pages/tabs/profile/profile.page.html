@@ -1,29 +1,102 @@
-<ion-header>
+<ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-title>Profile</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
+<ion-content>
   @if (profile(); as p) {
-  <h2>{{ p.name }}</h2>
-  <ion-text [color]="karma() < 0 ? 'danger' : 'success'">
-    <h1>Karma: {{ karma() > 0 ? '+' : '' }}{{ karma() }}</h1>
-  </ion-text>
+  <!-- you are a character too -->
+  <section class="hero">
+    <app-bot-avatar [botId]="p.id" [karma]="karma()" name="You" [size]="104" />
+    <h1>{{ p.name }}</h1>
+    <span class="karma-pill" [class.karma-pill--good]="karma() > 0" [class.karma-pill--bad]="karma() < 0">
+      {{ karma() > 0 ? '+' : '' }}{{ karma() }} karma
+    </span>
+  </section>
 
-  <ion-list>
+  <div class="stats">
+    <div class="stat">
+      <span class="stat__value">#{{ rank() }}</span>
+      <span class="stat__label">Rank</span>
+    </div>
+    <div class="stat">
+      <span class="stat__value stat__value--good">{{ given().plus }}</span>
+      <span class="stat__label">+1 given</span>
+    </div>
+    <div class="stat">
+      <span class="stat__value stat__value--bad">{{ given().minus }}</span>
+      <span class="stat__label">−1 given</span>
+    </div>
+  </div>
+
+  <ion-list inset="true">
+    <ion-list-header>
+      <ion-label>Alerts</ion-label>
+    </ion-list-header>
     <ion-item>
-      <ion-label>Alert radius</ion-label>
-      <ion-note slot="end">{{ p.warn_radius_m }} m</ion-note>
+      <ion-toggle [checked]="alertsOn()" (ionChange)="setAlertsOn($event.detail.checked)">
+        Warn me about bad karma nearby
+      </ion-toggle>
     </ion-item>
-    <ion-item>
-      <ion-toggle [checked]="darkMode()" (ionChange)="setDarkMode($event.detail.checked)">Dark Mode</ion-toggle>
-    </ion-item>
-    <ion-item button routerLink="/profile/edit">Edit profile</ion-item>
-    <ion-item button (click)="switchProfile()">Switch profile</ion-item>
-    <ion-item button (click)="confirmDelete()">
-      <ion-text color="danger">Delete profile</ion-text>
+    <ion-item lines="none" [disabled]="!alertsOn()">
+      <ion-range
+        label="Warning radius"
+        labelPlacement="stacked"
+        [min]="50"
+        [max]="500"
+        [step]="50"
+        [snaps]="true"
+        [pin]="true"
+        [pinFormatter]="formatMetres"
+        [value]="p.warn_radius_m"
+        (ionChange)="setRadius($any($event.detail.value))"
+      >
+        <span slot="start" class="range-end">50 m</span>
+        <span slot="end" class="range-end">500 m</span>
+      </ion-range>
     </ion-item>
   </ion-list>
+
+  <ion-list inset="true">
+    <ion-list-header>
+      <ion-label>Appearance</ion-label>
+    </ion-list-header>
+    <ion-item lines="none">
+      <ion-segment
+        [value]="theme.choice()"
+        (ionChange)="theme.set($any($event.detail.value))"
+        aria-label="Colour scheme"
+      >
+        <ion-segment-button value="system">
+          <ion-icon name="phone-portrait-outline" aria-hidden="true" />
+          <ion-label>System</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="light">
+          <ion-icon name="sunny-outline" aria-hidden="true" />
+          <ion-label>Day</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="dark">
+          <ion-icon name="moon-outline" aria-hidden="true" />
+          <ion-label>Night</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </ion-item>
+  </ion-list>
+
+  <div class="ion-padding actions">
+    <ion-button expand="block" fill="outline" routerLink="/profile/edit">
+      <ion-icon name="create-outline" slot="start" aria-hidden="true" />
+      Edit profile
+    </ion-button>
+    <ion-button expand="block" fill="outline" (click)="switchProfile()">
+      <ion-icon name="swap-horizontal" slot="start" aria-hidden="true" />
+      Switch profile
+    </ion-button>
+    <ion-button expand="block" fill="clear" color="medium" (click)="confirmDelete()">
+      <ion-icon name="trash-outline" slot="start" aria-hidden="true" />
+      Delete profile
+    </ion-button>
+  </div>
   }
 </ion-content>

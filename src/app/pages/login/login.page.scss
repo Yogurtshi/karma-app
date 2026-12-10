@@ -1,0 +1,7 @@
+.intro {
+  color: var(--ion-color-medium);
+}
+
+app-bot-avatar[slot='start'] {
+  margin-inline-end: var(--app-space-3);
+}

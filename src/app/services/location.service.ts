@@ -48,6 +48,7 @@ export class LocationService {
         latitude: location.latitude,
         longitude: location.longitude,
         distance_m: distanceInMeters(own, location),
+        updated_at: location.updated_at,
       });
     }
     return nearby;

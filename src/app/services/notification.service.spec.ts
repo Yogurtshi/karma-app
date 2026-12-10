@@ -15,7 +15,8 @@ describe('NotificationService', () => {
   });
 
   it('only finds negative karma inside the radius', () => {
-    const nearby = [person('mara', -8, 110), person('lea', 86, 230), person('far', -5, 900)];
+    const nearby = [person('mara', -8, 110), person('lea', 86, 230), person('far', -9, 900), person('meh', -2, 50)];
+    // -2 is negative, but above the -5 threshold
     expect(service.newDangers(nearby, 250).map((p) => p.profile_id)).toEqual(['mara']);
   });
 

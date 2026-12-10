@@ -2,11 +2,11 @@ import { computed, inject, signal, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   IonContent,
+  IonFooter,
   IonHeader,
   IonItem,
   IonLabel,
   IonList,
-  IonNote,
   IonRefresher,
   IonRefresherContent,
   IonSegment,
@@ -15,6 +15,7 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 
+import { BotAvatarComponent } from '../../../components/bot-avatar/bot-avatar.component';
 import { type ProfileKarma } from '../../../models/profile.model';
 import { ProfileService } from '../../../services/profile.service';
 import { SettingsService } from '../../../services/settings.service';
@@ -24,12 +25,13 @@ import { SettingsService } from '../../../services/settings.service';
   templateUrl: './leaderboard.page.html',
   styleUrls: ['./leaderboard.page.scss'],
   imports: [
+    BotAvatarComponent,
     IonContent,
+    IonFooter,
     IonHeader,
     IonItem,
     IonLabel,
     IonList,
-    IonNote,
     IonRefresher,
     IonRefresherContent,
     IonSegment,
@@ -47,7 +49,26 @@ export class LeaderboardPage {
   myId = signal<string | null>(null);
   order = signal<'top' | 'bottom'>('top');
 
+  // the service already sorts by karma desc, so Bottom is just the reversed copy
   shown = computed(() => (this.order() === 'top' ? this.profiles() : [...this.profiles()].reverse()));
+  podium = computed(() => this.shown().slice(0, 3));
+  rest = computed(() => this.shown().slice(3));
+
+  /** Display order 2 – 1 – 3, like a real podium. */
+  podiumOrder = computed(() => {
+    const [first, second, third] = this.podium();
+    return [
+      { person: second, rank: 2 },
+      { person: first, rank: 1 },
+      { person: third, rank: 3 },
+    ];
+  });
+
+  /** Your own place in the best-karma ranking (footer). */
+  me = computed(() => {
+    const index = this.profiles().findIndex((p) => p.profile_id === this.myId());
+    return index === -1 ? null : { ...this.profiles()[index], rank: index + 1 };
+  });
 
   async ionViewWillEnter(): Promise<void> {
     await this.load();

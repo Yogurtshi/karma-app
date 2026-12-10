@@ -16,14 +16,16 @@
     (ngModelChange)="name.set($event)"
   />
   @if (showError()) {
-    <ion-text color="danger"><p>Name cannot be empty</p></ion-text>
+  <ion-text color="danger"><p>Name cannot be empty</p></ion-text>
   }
 
   <ion-range
-    label="Alert radius"
+    label="Warning radius"
     labelPlacement="stacked"
     [min]="50"
-    [max]="1000"
+    [max]="500"
+    [step]="50"
+    [snaps]="true"
     [ngModel]="radius()"
     (ngModelChange)="radius.set($event)"
   >

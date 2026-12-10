@@ -19,7 +19,7 @@ describe('MapPage', () => {
       providers: [
         provideRouter([]),
         { provide: LocationService, useValue: {} },
-        { provide: NotificationService, useValue: {} },
+        { provide: NotificationService, useValue: { dangers: () => [] } },
         { provide: ProfileService, useValue: {} },
         { provide: SettingsService, useValue: {} },
         { provide: SensorService, useValue: {} },

@@ -18,8 +18,7 @@
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
-        <!-- Android 12+ draws its own splash (icon on a colour) instead of @drawable/splash: brand blue -->
-        <item name="windowSplashScreenBackground">#1f4e79</item>
-        <item name="windowSplashScreenIconBackgroundColor">#1f4e79</item>
+        <!-- Android 12+ draws its own splash (icon on a colour) instead of @drawable/splash; colour has a night variant -->
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
     </style>
 </resources>

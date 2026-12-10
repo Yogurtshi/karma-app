@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ splash background at night, same as splash-dark.png -->
+    <color name="splash_background">#17142b</color>
+</resources>

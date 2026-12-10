@@ -40,6 +40,13 @@ export class RatingService {
     if (error) throw error;
   }
 
+  /** How many +1 and -1 this profile has given (profile page stats). */
+  async countGiven(from: string): Promise<{ plus: number; minus: number }> {
+    const { data, error } = await this.supabase.from('ratings').select('value').eq('from_profile_id', from);
+    if (error) throw error;
+    return { plus: data.filter((r) => r.value === 1).length, minus: data.filter((r) => r.value === -1).length };
+  }
+
   async vote(from: string, to: string, value: Rating['value']): Promise<Rating | null> {
     const existing = await this.getMyRating(from, to);
 

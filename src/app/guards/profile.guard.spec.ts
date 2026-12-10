@@ -9,6 +9,7 @@ import {
 import { Preferences } from '@capacitor/preferences';
 
 import { SettingsService } from '../services/settings.service';
+
 import { profileGuard } from './profile.guard';
 
 describe('profileGuard', () => {

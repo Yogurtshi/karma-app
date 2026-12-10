@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Preferences } from '@capacitor/preferences';
 
 import { type NearbyPerson } from '../models/location.model';
+
 import { SettingsService } from './settings.service';
 
 describe('SettingsService', () => {
@@ -19,7 +20,7 @@ describe('SettingsService', () => {
 
   it('first start: no profile, light mode, empty cache', async () => {
     expect(await service.getProfileId()).toBeNull();
-    expect(await service.getDarkMode()).toBe(false);
+    expect(await service.getAlertsOn()).toBe(true);
     expect(await service.getCachedNearby()).toEqual([]);
   });
 
@@ -30,11 +31,11 @@ describe('SettingsService', () => {
     expect(await service.getProfileId()).toBeNull();
   });
 
-  it('dark mode: on and off', async () => {
-    await service.setDarkMode(true);
-    expect(await service.getDarkMode()).toBe(true);
-    await service.setDarkMode(false);
-    expect(await service.getDarkMode()).toBe(false);
+  it('alerts: off and on again', async () => {
+    await service.setAlertsOn(false);
+    expect(await service.getAlertsOn()).toBe(false);
+    await service.setAlertsOn(true);
+    expect(await service.getAlertsOn()).toBe(true);
   });
 
   it('cache: list comes back the same', async () => {
@@ -49,6 +50,7 @@ describe('SettingsService', () => {
         latitude: 47.5241,
         longitude: 7.6461,
         distance_m: 107,
+        updated_at: '2026-12-10T10:00:00Z',
       },
     ];
     await service.setCachedNearby(people);

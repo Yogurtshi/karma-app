@@ -18,13 +18,14 @@ export class SettingsService {
     await Preferences.remove({ key: 'current_profile_id' });
   }
 
-  async getDarkMode(): Promise<boolean> {
-    const { value } = await Preferences.get({ key: 'dark_mode' });
-    return value === 'true';
+  /** Warn me about bad karma nearby (default: on). */
+  async getAlertsOn(): Promise<boolean> {
+    const { value } = await Preferences.get({ key: 'alerts_on' });
+    return value !== 'false';
   }
 
-  async setDarkMode(on: boolean): Promise<void> {
-    await Preferences.set({ key: 'dark_mode', value: String(on) });
+  async setAlertsOn(on: boolean): Promise<void> {
+    await Preferences.set({ key: 'alerts_on', value: String(on) });
   }
 
   async getCachedNearby(): Promise<NearbyPerson[]> {

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
-import { Rating } from '../models/rating.model';
+import type { Rating } from '../models/rating.model';
+
 import { RatingService } from './rating.service';
 
 describe('RatingService', () => {

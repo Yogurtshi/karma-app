@@ -6,7 +6,7 @@ import { ProfileService } from '../../services/profile.service';
 import { RatingService } from '../../services/rating.service';
 import { SettingsService } from '../../services/settings.service';
 
-import { PersonPage } from './person.page';
+import { PersonPage, timeAgo } from './person.page';
 
 describe('PersonPage', () => {
   let component: PersonPage;
@@ -60,5 +60,13 @@ describe('PersonPage', () => {
     await component.vote(1);
     expect(ratingService.vote).not.toHaveBeenCalled();
     distance = 50;
+  });
+
+  it('says how long ago someone was seen', () => {
+    const now = Date.parse('2026-12-10T12:00:00Z');
+    expect(timeAgo('2026-12-10T11:59:40Z', now)).toBe('just now');
+    expect(timeAgo('2026-12-10T11:57:00Z', now)).toBe('3 min ago');
+    expect(timeAgo('2026-12-10T10:00:00Z', now)).toBe('2 h ago');
+    expect(timeAgo('2026-12-06T12:00:00Z', now)).toBe('4 days ago');
   });
 });

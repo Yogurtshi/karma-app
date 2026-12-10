@@ -1,42 +1,37 @@
 // Page styles only use tokens from theme/variables.scss: no hex values here.
 
-.score {
+.hero {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--app-space-1);
-  padding: var(--app-space-7) var(--app-space-4) var(--app-space-6);
+  gap: var(--app-space-2);
+  padding: var(--app-space-5) var(--app-space-4) var(--app-space-4);
+  text-align: center;
 
-  &__value {
-    font-size: var(--app-text-display);
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.04em;
-    color: var(--ion-color-medium);
-    transition: color var(--app-transition);
+  h1 {
+    margin: var(--app-space-3) 0 0;
   }
 
   &__caption {
+    margin: 0;
     font-size: var(--app-text-sm);
     color: var(--ion-color-medium);
   }
-
-  &--positive &__value {
-    color: var(--ion-color-success);
-  }
-  &--negative &__value {
-    color: var(--ion-color-danger);
-  }
 }
+
+// .karma-pill lives in global.scss because several pages use it.
 
 .actions {
   display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: var(--app-space-3);
   padding: var(--app-space-5) var(--app-space-4);
 }
 
-.far {
-  margin: var(--app-space-5) auto;
+.hint {
+  margin: 0 auto;
   padding: 0 var(--app-space-4);
   color: var(--ion-color-medium);
+  font-size: var(--app-text-sm);
+  text-align: center;
 }

@@ -1,30 +1,91 @@
-.map-wrap {
-  position: relative;
-  margin-bottom: 8px;
-}
+// Styles for Angular elements on this page.
+// Leaflet's own elements (tiles, markers) are styled globally in theme/map.scss,
+// because Leaflet creates them outside Angular's view encapsulation.
 
 .map {
-  height: 60vh;
+  position: absolute;
+  inset: 0;
+  isolation: isolate; // keeps Leaflet's z-index 400 panes inside the map, not over the header
 }
 
+.map-status {
+  position: absolute;
+  top: var(--app-space-3);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 500; // above Leaflet panes (400)
+  pointer-events: none;
+
+  ion-chip {
+    pointer-events: auto;
+    --background: var(--ion-card-background);
+    --color: var(--ion-text-color);
+    border: var(--app-border-width) solid var(--ion-border-color);
+    font-family: var(--app-font-display);
+    font-weight: 600;
+  }
+}
+
+.warning-card {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--app-space-2);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-3);
+  padding: var(--app-space-3);
+  border-color: var(--ion-color-warning);
+  border-width: 3px;
+
+  &__text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: var(--app-text-sm);
+    color: var(--ion-text-color);
+
+    strong {
+      font-family: var(--app-font-display);
+      font-size: var(--app-text-md);
+      font-weight: 600;
+    }
+  }
+
+  ion-button {
+    margin: 0 0 4px;
+    min-height: 40px;
+  }
+}
+
+// Move the locate button up when the warning card is showing
+ion-fab.fab--raised {
+  bottom: 120px;
+}
+
+.map-status ion-chip.offline {
+  --background: rgba(var(--ion-color-warning-rgb), 0.2);
+  border-color: var(--ion-color-warning);
+}
+
+// turns with the device (compass sensor), top right over the map
 .compass {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 1000; // above the Leaflet panes
-  width: 40px;
-  padding: 2px 0;
+  top: var(--app-space-3);
+  right: var(--app-space-3);
+  z-index: 500;
+  width: 44px;
+  padding: var(--app-space-1) 0;
+  border: var(--app-border-width) solid var(--ion-border-color);
   border-radius: 50%;
   background: var(--ion-card-background);
-  border: 1px solid var(--ion-border-color);
-  font-weight: bold;
+  font-family: var(--app-font-display);
+  font-weight: 700;
   line-height: 1.1;
   text-align: center;
-}
-
-.offline {
-  padding: 8px 12px;
-  border: 1px solid var(--ion-border-color);
-  border-radius: var(--app-radius-md);
-  background: var(--ion-card-background);
 }

@@ -1,3 +1,89 @@
+// .karma-pill lives in global.scss because several pages use it.
+
+ion-segment {
+  margin: 0 var(--app-space-4) var(--app-space-2);
+}
+
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: end;
+  gap: var(--app-space-2);
+  padding: var(--app-space-5) var(--app-space-4) 0;
+
+  &__place {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--app-space-1);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  &__name {
+    font-family: var(--app-font-display);
+    font-weight: 600;
+    margin-top: var(--app-space-1);
+  }
+
+  // The step under each bot. 1st is tallest.
+  &__step {
+    width: 100%;
+    margin-top: var(--app-space-2);
+    padding: var(--app-space-3) 0 var(--app-space-4);
+    border-radius: var(--app-radius-md) var(--app-radius-md) 0 0;
+    background: rgba(var(--ion-color-primary-rgb), 0.12);
+    color: var(--ion-color-primary);
+    font-family: var(--app-font-display);
+    font-size: var(--app-text-xl);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  &__place--first &__step {
+    padding-bottom: var(--app-space-7);
+    background: rgba(var(--ion-color-tertiary-rgb), 0.16);
+    color: var(--ion-color-tertiary);
+  }
+
+  // Worst karma: same podium, danger colours
+  &--bottom &__step,
+  &--bottom &__place--first &__step {
+    background: rgba(var(--ion-color-danger-rgb), 0.12);
+    color: var(--ion-color-danger);
+  }
+}
+
+.rank {
+  width: 24px;
+  margin-inline-end: var(--app-space-2);
+  font-family: var(--app-font-display);
+  font-weight: 600;
+  color: var(--ion-color-medium);
+  text-align: center;
+}
+
+app-bot-avatar[slot='start'] {
+  margin-inline-end: var(--app-space-3);
+}
+
+.you {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-3);
+  margin: var(--app-space-2) var(--app-space-4);
+  padding: var(--app-space-2) var(--app-space-3);
+  border: var(--app-border-width) solid var(--ion-color-primary);
+  border-radius: var(--app-radius-md);
+  background: rgba(var(--ion-color-primary-rgb), 0.08);
+
+  &__text strong {
+    font-family: var(--app-font-display);
+    color: var(--ion-color-primary);
+  }
+}
+
+// your own row in the list (if you're not on the podium)
 ion-item.me {
-  --background: rgba(var(--ion-color-primary-rgb), 0.12); // tinted brand colour: readable in light and dark
+  --background: rgba(var(--ion-color-primary-rgb), 0.08);
 }
