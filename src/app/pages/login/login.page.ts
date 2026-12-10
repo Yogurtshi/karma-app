@@ -33,7 +33,8 @@ export class LoginPage {
 
   async ionViewWillEnter(): Promise<void> {
     const list = await this.profileService.getAllWithKarma();
-    this.profiles.set(list);
+    // bots are only there to be found and rated, nobody logs in as a bot
+    this.profiles.set(list.filter((p) => !p.is_bot));
   }
 
   async select(id: string): Promise<void> {

@@ -115,30 +115,42 @@ grant select on public.profile_karma to anon, authenticated;
 
 
 -- ---------------------------------------------------------------------
--- 4. Seed-Daten (Namen und Karma wie in den Wireframes)
+-- 4. Seed-Daten: Bots (Spielfiguren) und eine echte Person (Bawan, kann sich anmelden).
+-- Weitere echte Personen legen sich in der App ein Profil an.
+-- Helden haben positives, Bösewichte negatives Karma.
 -- Mittelpunkt: Walzwerk Münchenstein/Arlesheim, Walzhalle (47.5088, 7.6167).
--- -> Koordinaten durch euren gewünschten Ort ersetzen.
 -- Faustregel hier: 0.001 Breite ≈ 111 m, 0.001 Länge ≈ 75 m
+-- Bewertungsradius 100 m (fest), Warnradius Standard 250 m, Warnung ab Karma -5
 -- ---------------------------------------------------------------------
 
 insert into public.profiles (id, name, is_bot, base_karma) values
-  ('00000000-0000-0000-0000-000000000001', 'Alex Weber',     false,  24),
-  ('00000000-0000-0000-0000-000000000002', 'Lea Hoffmann',   false,  86),
-  ('00000000-0000-0000-0000-000000000003', 'Bawan',          false, -2147483647),  -- fast integer-Minimum
-  ('00000000-0000-0000-0000-000000000004', 'Ben Fischer',    true,   64),
-  ('00000000-0000-0000-0000-000000000005', 'Jonas Becker',   true,   42),
-  ('00000000-0000-0000-0000-000000000006', 'Mila Wagner',    true,   18);
+  ('00000000-0000-0000-0000-000000000001', 'Mario',      true,  42),
+  ('00000000-0000-0000-0000-000000000002', 'Bowser',     true, -35),
+  ('00000000-0000-0000-0000-000000000003', 'Link',       true,  58),
+  ('00000000-0000-0000-0000-000000000004', 'Ganondorf',  true, -48),
+  ('00000000-0000-0000-0000-000000000005', 'Kirby',      true,  23),
+  ('00000000-0000-0000-0000-000000000006', 'Dr. Eggman', true, -27),
+  ('00000000-0000-0000-0000-000000000007', 'Lara Croft', true,  31),
+  ('00000000-0000-0000-0000-000000000008', 'GLaDOS',     true, -61),
+  ('00000000-0000-0000-0000-000000000009', 'Sonic',      true,  37),
+  ('00000000-0000-0000-0000-00000000000a', 'Sephiroth',  true, -40),
+  ('00000000-0000-0000-0000-00000000000b', 'Bawan',      false, -1000001);  -- echte Person, sehr schlechtes Karma (nicht näher am integer-Minimum: sonst Überlauf in profile_karma)
 
 insert into public.locations (profile_id, latitude, longitude) values
-  ('00000000-0000-0000-0000-000000000001', 47.5088, 7.6167),  -- Alex:  Mittelpunkt
-  ('00000000-0000-0000-0000-000000000002', 47.5071, 7.6184),  -- Lea:   ~230 m, im Warnradius
-  ('00000000-0000-0000-0000-000000000003', 47.5093, 7.6170),  -- Bawan: ~60 m, im Warn- und Bewertungsradius (negativ)
-  ('00000000-0000-0000-0000-000000000004', 47.5140, 7.6134),  -- Ben:   ~620 m, ausserhalb
-  ('00000000-0000-0000-0000-000000000005', 47.5105, 7.6114),  -- Jonas: ~440 m, ausserhalb
-  ('00000000-0000-0000-0000-000000000006', 47.5065, 7.6139);  -- Mila:  ~330 m, ausserhalb
+  ('00000000-0000-0000-0000-000000000001', 47.5093, 7.6174),  -- Mario:      ~80 m, bewertbar
+  ('00000000-0000-0000-0000-000000000002', 47.5084, 7.6158),  -- Bowser:     ~80 m, bewertbar + Warnung
+  ('00000000-0000-0000-0000-000000000003', 47.5104, 7.6149),  -- Link:      ~220 m, im Warnradius
+  ('00000000-0000-0000-0000-000000000004', 47.5071, 7.6184),  -- Ganondorf: ~230 m, Warnung
+  ('00000000-0000-0000-0000-000000000005', 47.5111, 7.6196),  -- Kirby:     ~340 m, ausserhalb
+  ('00000000-0000-0000-0000-000000000006', 47.5060, 7.6139),  -- Dr. Eggman:~380 m, ausserhalb
+  ('00000000-0000-0000-0000-000000000007', 47.5126, 7.6128),  -- Lara Croft:~510 m, ausserhalb
+  ('00000000-0000-0000-0000-000000000008', 47.5046, 7.6208),  -- GLaDOS:    ~560 m, ausserhalb
+  ('00000000-0000-0000-0000-000000000009', 47.5052, 7.6118),  -- Sonic:     ~540 m, ausserhalb
+  ('00000000-0000-0000-0000-00000000000a', 47.5141, 7.6202),  -- Sephiroth: ~650 m, ausserhalb
+  ('00000000-0000-0000-0000-00000000000b', 47.5083, 7.6174);  -- Bawan:      ~75 m, bewertbar + Warnung
 
 
 -- ---------------------------------------------------------------------
--- Test: sollte 6 Zeilen mit dem Karma aus den Wireframes liefern
+-- Test: sollte 10 Bots + Bawan liefern, Link zuoberst, Bawan zuunterst
 -- ---------------------------------------------------------------------
--- select name, karma, positive, negative from public.profile_karma order by karma desc;
+-- select name, is_bot, karma from public.profile_karma order by karma desc;

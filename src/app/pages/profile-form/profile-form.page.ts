@@ -8,12 +8,16 @@ import {
   IonContent,
   IonHeader,
   IonInput,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonListHeader,
   IonRange,
-  IonText,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
 
+import { BotAvatarComponent } from '../../components/bot-avatar/bot-avatar.component';
 import { ProfileService } from '../../services/profile.service';
 import { SettingsService } from '../../services/settings.service';
 
@@ -22,14 +26,18 @@ import { SettingsService } from '../../services/settings.service';
   templateUrl: './profile-form.page.html',
   styleUrls: ['./profile-form.page.scss'],
   imports: [
+    BotAvatarComponent,
     IonBackButton,
     IonButton,
     IonButtons,
     IonContent,
     IonHeader,
     IonInput,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonListHeader,
     IonRange,
-    IonText,
     IonTitle,
     IonToolbar,
     FormsModule,
@@ -41,24 +49,11 @@ export class ProfileFormPage {
   private readonly settingsService = inject(SettingsService);
   private readonly router = inject(Router);
 
-  readonly isEdit = this.router.url === '/profile/edit';
-
   name = signal('');
   radius = signal(250);
   showError = signal(false);
 
-  async ionViewWillEnter(): Promise<void> {
-    if (!this.isEdit) return;
-
-    const id = await this.settingsService.getProfileId();
-    if (!id) return;
-
-    const profile = await this.profileService.getById(id);
-    if (!profile) return;
-
-    this.name.set(profile.name);
-    this.radius.set(profile.warn_radius_m);
-  }
+  readonly formatMetres = (value: number): string => `${value} m`;
 
   async save(): Promise<void> {
     const name = this.name().trim();
@@ -68,15 +63,8 @@ export class ProfileFormPage {
     }
     const input = { name, warn_radius_m: this.radius() };
 
-    if (this.isEdit) {
-      const id = await this.settingsService.getProfileId();
-      if (!id) return;
-      await this.profileService.update(id, input);
-      this.router.navigateByUrl('/tabs/profile');
-    } else {
-      const created = await this.profileService.create(input);
-      await this.settingsService.setProfileId(created.id);
-      this.router.navigateByUrl('/tabs/map');
-    }
+    const created = await this.profileService.create(input);
+    await this.settingsService.setProfileId(created.id);
+    this.router.navigateByUrl('/tabs/map');
   }
 }

@@ -17,11 +17,6 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/profile-form/profile-form.page').then((m) => m.ProfileFormPage),
   },
   {
-    path: 'profile/edit',
-    canActivate: [profileGuard],
-    loadComponent: () => import('./pages/profile-form/profile-form.page').then((m) => m.ProfileFormPage),
-  },
-  {
     path: 'person/:id',
     canActivate: [profileGuard],
     loadComponent: () => import('./pages/person/person.page').then((m) => m.PersonPage),

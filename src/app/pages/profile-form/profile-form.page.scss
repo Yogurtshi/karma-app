@@ -1,0 +1,38 @@
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--app-space-2);
+  padding: var(--app-space-5) var(--app-space-4) var(--app-space-2);
+
+  &__caption {
+    margin: 0;
+    font-size: var(--app-text-sm);
+    color: var(--ion-color-medium);
+  }
+}
+
+// red outline on the name field while the error shows
+ion-list:has(ion-item.invalid) {
+  border-color: var(--ion-color-danger);
+}
+
+.error,
+.hint {
+  margin: calc(-1 * var(--app-space-2)) var(--app-space-5) var(--app-space-3);
+  font-size: var(--app-text-sm);
+}
+
+.error {
+  color: var(--ion-color-danger);
+}
+
+.hint {
+  color: var(--ion-color-medium);
+}
+
+.actions {
+  display: grid;
+  gap: var(--app-space-2);
+  padding: var(--app-space-3) var(--app-space-4) var(--app-space-5);
+}

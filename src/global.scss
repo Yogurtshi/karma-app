@@ -153,6 +153,20 @@ ion-segment {
   border-radius: var(--app-radius-sm);
 }
 
+/* ---------- Warning radius slider (profile tab + new profile) ---------- */
+ion-range.warning-range {
+  --bar-height: 6px;
+  --bar-border-radius: 3px;
+  --knob-size: 26px;
+  --bar-background-active: var(--ion-color-warning);
+  --knob-background: var(--ion-color-warning);
+
+  .range-end {
+    font-size: var(--app-text-xs);
+    color: var(--ion-color-medium);
+  }
+}
+
 /* ---------- Karma pill (person, leaderboard, profile) ---------- */
 .karma-pill {
   font-family: var(--app-font-display);

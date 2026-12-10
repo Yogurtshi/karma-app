@@ -9,7 +9,12 @@
   <!-- you are a character too -->
   <section class="hero">
     <app-bot-avatar [botId]="p.id" [karma]="karma()" name="You" [size]="104" />
-    <h1>{{ p.name }}</h1>
+    <div class="name">
+      <h1>{{ p.name }}</h1>
+      <ion-button fill="clear" size="small" aria-label="Change name" (click)="rename()">
+        <ion-icon slot="icon-only" name="create-outline" />
+      </ion-button>
+    </div>
     <span class="karma-pill" [class.karma-pill--good]="karma() > 0" [class.karma-pill--bad]="karma() < 0">
       {{ karma() > 0 ? '+' : '' }}{{ karma() }} karma
     </span>
@@ -41,6 +46,7 @@
     </ion-item>
     <ion-item lines="none" [disabled]="!alertsOn()">
       <ion-range
+        class="warning-range"
         label="Warning radius"
         labelPlacement="stacked"
         [min]="50"
@@ -85,10 +91,6 @@
   </ion-list>
 
   <div class="ion-padding actions">
-    <ion-button expand="block" fill="outline" routerLink="/profile/edit">
-      <ion-icon name="create-outline" slot="start" aria-hidden="true" />
-      Edit profile
-    </ion-button>
     <ion-button expand="block" fill="outline" (click)="switchProfile()">
       <ion-icon name="swap-horizontal" slot="start" aria-hidden="true" />
       Switch profile

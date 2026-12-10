@@ -71,6 +71,13 @@ describe('ProfilePage', () => {
     expect(component.profile()?.warn_radius_m).toBe(400);
   });
 
+  it('renames the profile in Supabase', async () => {
+    await component.ionViewWillEnter();
+    await component.saveName('Alexander');
+    expect(profileService.update).toHaveBeenCalledWith('me', { name: 'Alexander', warn_radius_m: 250 });
+    expect(component.profile()?.name).toBe('Alexander');
+  });
+
   it('turns alerts off and saves it', async () => {
     await component.setAlertsOn(false);
     expect(component.alertsOn()).toBe(false);

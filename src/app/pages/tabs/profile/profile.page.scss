@@ -47,19 +47,23 @@
   }
 }
 
-ion-range {
-  --bar-height: 6px;
-  --bar-border-radius: 3px;
-  --knob-size: 26px;
-  --bar-background-active: var(--ion-color-warning);
-  --knob-background: var(--ion-color-warning);
-}
-
-.range-end {
-  font-size: var(--app-text-xs);
-  color: var(--ion-color-medium);
-}
-
 ion-segment-button {
   min-height: 56px;
+}
+
+// your name with the rename pencil next to it
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-1);
+  margin-top: var(--app-space-3);
+
+  h1 {
+    margin: 0;
+  }
+
+  ion-button {
+    min-height: auto;
+    margin: 0;
+  }
 }

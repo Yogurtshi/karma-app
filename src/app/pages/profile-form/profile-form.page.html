@@ -1,37 +1,61 @@
-<ion-header>
+<ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/login" />
+      <ion-back-button defaultHref="/login" text="" />
     </ion-buttons>
-    <ion-title>{{ isEdit ? 'Edit profile' : 'New profile' }}</ion-title>
+    <ion-title>New profile</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  <ion-input
-    label="Name"
-    labelPlacement="stacked"
-    placeholder="Enter name"
-    [ngModel]="name()"
-    (ngModelChange)="name.set($event)"
-  />
+<ion-content>
+  <!-- you'll be a character too; the face changes with your karma -->
+  <section class="hero">
+    <app-bot-avatar botId="new-profile" [karma]="0" [name]="name() || 'You'" [size]="96" />
+    <p class="hero__caption">Your face changes with your karma.</p>
+  </section>
+
+  <ion-list inset="true">
+    <ion-item lines="none" [class.invalid]="showError()">
+      <ion-input
+        label="Name"
+        labelPlacement="stacked"
+        placeholder="Enter name"
+        [ngModel]="name()"
+        (ngModelChange)="name.set($event); showError.set(false)"
+      />
+    </ion-item>
+  </ion-list>
   @if (showError()) {
-  <ion-text color="danger"><p>Name cannot be empty</p></ion-text>
+  <p class="error" role="alert">Name cannot be empty</p>
   }
 
-  <ion-range
-    label="Warning radius"
-    labelPlacement="stacked"
-    [min]="50"
-    [max]="500"
-    [step]="50"
-    [snaps]="true"
-    [ngModel]="radius()"
-    (ngModelChange)="radius.set($event)"
-  >
-    <span slot="end">{{ radius() }} m</span>
-  </ion-range>
+  <ion-list inset="true">
+    <ion-list-header>
+      <ion-label>Alerts</ion-label>
+    </ion-list-header>
+    <ion-item lines="none">
+      <ion-range
+        class="warning-range"
+        label="Warning radius"
+        labelPlacement="stacked"
+        [min]="50"
+        [max]="500"
+        [step]="50"
+        [snaps]="true"
+        [pin]="true"
+        [pinFormatter]="formatMetres"
+        [ngModel]="radius()"
+        (ngModelChange)="radius.set($event)"
+      >
+        <span slot="start" class="range-end">50 m</span>
+        <span slot="end" class="range-end">500 m</span>
+      </ion-range>
+    </ion-item>
+  </ion-list>
+  <p class="hint">You get a warning when someone with bad karma is within {{ radius() }} m.</p>
 
-  <ion-button (click)="save()">Save</ion-button>
-  <ion-button fill="clear" [routerLink]="isEdit ? '/tabs/profile' : '/login'">Cancel</ion-button>
+  <div class="actions">
+    <ion-button expand="block" (click)="save()">Save</ion-button>
+    <ion-button expand="block" fill="outline" routerLink="/login">Cancel</ion-button>
+  </div>
 </ion-content>

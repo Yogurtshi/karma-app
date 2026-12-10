@@ -1,5 +1,4 @@
 import { inject, signal, Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import {
   AlertController,
   IonButton,
@@ -55,7 +54,6 @@ import { ThemeService } from '../../../services/theme.service';
     IonTitle,
     IonToggle,
     IonToolbar,
-    RouterLink,
   ],
 })
 export class ProfilePage {
@@ -108,6 +106,39 @@ export class ProfilePage {
     const profile = this.profile();
     if (!profile || radius === profile.warn_radius_m) return;
     const updated = await this.profileService.update(profile.id, { name: profile.name, warn_radius_m: radius });
+    this.profile.set(updated);
+  }
+
+  /** Rename in a dialog; the dialog stays open while the name is empty. */
+  async rename(): Promise<void> {
+    const profile = this.profile();
+    if (!profile) return;
+    const alert = await this.alertController.create({
+      header: 'Change name',
+      inputs: [{ name: 'name', type: 'text', value: profile.name, placeholder: 'Enter name' }],
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        {
+          text: 'Save',
+          handler: (data: { name: string }) => {
+            const name = data.name.trim();
+            if (!name) {
+              alert.message = 'Name cannot be empty';
+              return false; // keep the dialog open
+            }
+            this.saveName(name);
+            return true;
+          },
+        },
+      ],
+    });
+    await alert.present();
+  }
+
+  async saveName(name: string): Promise<void> {
+    const profile = this.profile();
+    if (!profile || name === profile.name) return;
+    const updated = await this.profileService.update(profile.id, { name, warn_radius_m: profile.warn_radius_m });
     this.profile.set(updated);
   }
 
