@@ -21,4 +21,16 @@ describe('SensorService', () => {
     expect(service.isShake(shake, 11_000)).toBe(false);
     expect(service.isShake(shake, 12_000)).toBe(true);
   });
+
+  it('turns alpha into a clockwise compass heading', () => {
+    expect(service.toHeading(0, 1000)).toBe(0);
+    expect(service.toHeading(90, 2000)).toBe(270);
+    expect(service.toHeading(null, 3000)).toBeNull();
+  });
+
+  it('only gives a heading every 100 ms', () => {
+    expect(service.toHeading(10, 1000)).toBe(350);
+    expect(service.toHeading(20, 1050)).toBeNull();
+    expect(service.toHeading(20, 1100)).toBe(340);
+  });
 });

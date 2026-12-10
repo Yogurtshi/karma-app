@@ -29,9 +29,21 @@ export class MapPage {
   private map?: L.Map;
   private readonly layers = L.layerGroup();
   private stopShake?: () => Promise<void>;
+  private stopHeading?: () => Promise<void>;
+  // view cone on «You»: a 60° wedge, rotated around its bottom tip (= own position)
+  private readonly cone = L.marker([0, 0], {
+    interactive: false,
+    icon: L.divIcon({
+      className: '',
+      iconSize: [60, 60],
+      iconAnchor: [30, 60],
+      html: '<div style="width:60px;height:60px;transform-origin:50% 100%;background:conic-gradient(from -30deg at 50% 100%, rgba(59,89,152,.4) 0 60deg, transparent 0)"></div>',
+    }),
+  });
 
   radius = signal(250);
   status = signal<'loading' | 'ok' | 'unavailable'>('loading');
+  heading = signal(0);
 
   async ionViewDidEnter(): Promise<void> {
     // create once and reuse; Ionic caches the page, so this runs on every visit
@@ -47,12 +59,17 @@ export class MapPage {
     // the page has its real size only now, otherwise tiles stay grey
     this.map.invalidateSize();
     this.stopShake = await this.sensorService.watchShake(() => this.load());
+    this.stopHeading = await this.sensorService.watchHeading((heading) => {
+      this.heading.set(heading);
+      this.rotateCone();
+    });
     await this.load();
   }
 
   async ionViewWillLeave(): Promise<void> {
-    // only shake to reload while the Map is visible
+    // only use the sensors while the Map is visible
     await this.stopShake?.();
+    await this.stopHeading?.();
   }
 
   async load(): Promise<void> {
@@ -81,6 +98,8 @@ export class MapPage {
     this.map?.setView(own, 15);
     this.layers.clearLayers();
     L.circle(own, { radius: this.radius(), color: 'gray', weight: 1, fill: false }).addTo(this.layers);
+    this.cone.setLatLng(own).addTo(this.layers);
+    this.rotateCone();
     L.circleMarker(own, { radius: 8, color: '#3b5998', fillOpacity: 1 })
       .bindTooltip('You', { permanent: true, direction: 'bottom' })
       .addTo(this.layers);
@@ -99,5 +118,10 @@ export class MapPage {
         .on('click', () => this.router.navigateByUrl(`/person/${p.profile_id}`))
         .addTo(this.layers);
     }
+  }
+
+  private rotateCone(): void {
+    const wedge = this.cone.getElement()?.firstElementChild as HTMLElement | null;
+    if (wedge) wedge.style.transform = `rotate(${this.heading()}deg)`;
   }
 }

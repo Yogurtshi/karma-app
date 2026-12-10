@@ -10,7 +10,11 @@
   } @else if (status() === 'unavailable') {
   <p>Location unavailable</p>
   }
-  <div #map class="map"></div>
+  <div class="map-wrap">
+    <div #map class="map"></div>
+    <!-- turns against the device so the arrow keeps pointing north -->
+    <div class="compass" aria-label="Compass" [style.transform]="'rotate(' + -heading() + 'deg)'">N<br />▲</div>
+  </div>
   <ion-note>Alert radius {{ radius() }} m</ion-note>
   <ion-button expand="block" fill="outline" (click)="load()">Reload</ion-button>
   <ion-note>or shake your device</ion-note>
