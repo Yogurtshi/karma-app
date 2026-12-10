@@ -5,7 +5,9 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  @if (status() === 'loading') {
+  @if (offline()) {
+  <p class="offline">Offline – showing last loaded data</p>
+  } @if (status() === 'loading') {
   <p><ion-spinner name="dots" /> Finding your location…</p>
   } @else if (status() === 'unavailable') {
   <p>Location unavailable</p>

@@ -2,9 +2,11 @@ import type { ElementRef } from '@angular/core';
 import { inject, signal, Component, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Geolocation, type Position } from '@capacitor/geolocation';
+import { Network } from '@capacitor/network';
 import { IonButton, IonContent, IonHeader, IonNote, IonSpinner, IonTitle, IonToolbar } from '@ionic/angular';
 import * as L from 'leaflet';
 
+import { type NearbyPerson } from '../../../models/location.model';
 import { LocationService } from '../../../services/location.service';
 import { NotificationService } from '../../../services/notification.service';
 import { ProfileService } from '../../../services/profile.service';
@@ -30,6 +32,7 @@ export class MapPage {
   private readonly layers = L.layerGroup();
   private stopShake?: () => Promise<void>;
   private stopHeading?: () => Promise<void>;
+  private stopNetwork?: () => Promise<void>;
   // view cone on «You»: a 60° wedge, rotated around its bottom tip (= own position)
   private readonly cone = L.marker([0, 0], {
     interactive: false,
@@ -44,6 +47,7 @@ export class MapPage {
   radius = signal(250);
   status = signal<'loading' | 'ok' | 'unavailable'>('loading');
   heading = signal(0);
+  offline = signal(false);
 
   async ionViewDidEnter(): Promise<void> {
     // create once and reuse; Ionic caches the page, so this runs on every visit
@@ -63,6 +67,11 @@ export class MapPage {
       this.heading.set(heading);
       this.rotateCone();
     });
+    const network = await Network.addListener('networkStatusChange', ({ connected }) => {
+      this.offline.set(!connected);
+      if (connected) this.load(); // back online: replace the cached data
+    });
+    this.stopNetwork = () => network.remove();
     await this.load();
   }
 
@@ -70,6 +79,7 @@ export class MapPage {
     // only use the sensors while the Map is visible
     await this.stopShake?.();
     await this.stopHeading?.();
+    await this.stopNetwork?.();
   }
 
   async load(): Promise<void> {
@@ -88,10 +98,21 @@ export class MapPage {
     this.status.set('ok');
     const { latitude, longitude } = position.coords;
 
-    await this.locationService.upsertOwn(me, latitude, longitude);
-    const [profile, nearby] = await Promise.all([this.profileService.getById(me), this.locationService.getNearby(me)]);
-    await this.settingsService.setCachedNearby(nearby);
-    this.radius.set(profile?.warn_radius_m ?? 250);
+    const { connected } = await Network.getStatus();
+    this.offline.set(!connected);
+    let nearby: NearbyPerson[];
+    if (connected) {
+      await this.locationService.upsertOwn(me, latitude, longitude);
+      const [profile, people] = await Promise.all([
+        this.profileService.getById(me),
+        this.locationService.getNearby(me),
+      ]);
+      nearby = people;
+      await this.settingsService.setCachedNearby(nearby);
+      this.radius.set(profile?.warn_radius_m ?? 250);
+    } else {
+      nearby = await this.settingsService.getCachedNearby();
+    }
     await this.notificationService.warnIfNeeded(nearby, this.radius());
 
     const own: L.LatLngTuple = [latitude, longitude];
