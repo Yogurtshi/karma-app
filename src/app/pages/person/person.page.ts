@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { input, inject, signal, Component } from '@angular/core';
+import { computed, input, inject, signal, Component } from '@angular/core';
 import {
   IonBackButton,
   IonButton,
@@ -19,6 +19,7 @@ import { add, navigateOutline, remove } from 'ionicons/icons';
 
 import { type ProfileKarma } from '../../models/profile.model';
 import { type Rating } from '../../models/rating.model';
+import { RATING_RADIUS_M } from '../../services/location.service';
 import { ProfileService } from '../../services/profile.service';
 import { RatingService } from '../../services/rating.service';
 import { SettingsService } from '../../services/settings.service';
@@ -60,6 +61,13 @@ export class PersonPage {
   distance = signal<number | null>(null);
   myVote = signal<Rating['value'] | null>(null);
 
+  readonly ratingRadius = RATING_RADIUS_M;
+  // only people close to you, never yourself; unknown distance (not on the map yet) = no rating
+  canRate = computed(() => {
+    const distance = this.distance();
+    return distance !== null && distance <= RATING_RADIUS_M && this.person()?.profile_id !== this.myId();
+  });
+
   async ionViewWillEnter(): Promise<void> {
     const me = await this.settingsService.getProfileId();
     if (!me) return;
@@ -77,7 +85,7 @@ export class PersonPage {
 
   async vote(value: Rating['value']): Promise<void> {
     const me = this.myId();
-    if (!me) return;
+    if (!me || !this.canRate()) return;
     const rating = await this.ratingService.vote(me, this.id(), value);
     this.myVote.set(rating?.value ?? null);
     await this.loadKarma();

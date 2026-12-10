@@ -17,7 +17,7 @@
     <!-- turns against the device so the arrow keeps pointing north -->
     <div class="compass" aria-label="Compass" [style.transform]="'rotate(' + -heading() + 'deg)'">N<br />▲</div>
   </div>
-  <ion-note>Alert radius {{ radius() }} m</ion-note>
+  <ion-note>Alert radius {{ radius() }} m · rate people within {{ ratingRadius }} m (dashed circle)</ion-note>
   <ion-button expand="block" fill="outline" (click)="load()">Reload</ion-button>
   <ion-note>or shake your device</ion-note>
 </ion-content>

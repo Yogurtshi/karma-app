@@ -132,7 +132,7 @@ insert into public.profiles (id, name, is_bot, base_karma) values
 insert into public.locations (profile_id, latitude, longitude) values
   ('00000000-0000-0000-0000-000000000001', 47.5088, 7.6167),  -- Alex:  Mittelpunkt
   ('00000000-0000-0000-0000-000000000002', 47.5071, 7.6184),  -- Lea:   ~230 m, im Warnradius
-  ('00000000-0000-0000-0000-000000000003', 47.5096, 7.6175),  -- Bawan: ~110 m, im Warnradius (negativ)
+  ('00000000-0000-0000-0000-000000000003', 47.5093, 7.6170),  -- Bawan: ~60 m, im Warn- und Bewertungsradius (negativ)
   ('00000000-0000-0000-0000-000000000004', 47.5140, 7.6134),  -- Ben:   ~620 m, ausserhalb
   ('00000000-0000-0000-0000-000000000005', 47.5105, 7.6114),  -- Jonas: ~440 m, ausserhalb
   ('00000000-0000-0000-0000-000000000006', 47.5065, 7.6139);  -- Mila:  ~330 m, ausserhalb

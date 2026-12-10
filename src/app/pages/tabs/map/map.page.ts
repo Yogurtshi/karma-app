@@ -7,7 +7,7 @@ import { IonButton, IonContent, IonHeader, IonNote, IonSpinner, IonTitle, IonToo
 import * as L from 'leaflet';
 
 import { type NearbyPerson } from '../../../models/location.model';
-import { LocationService } from '../../../services/location.service';
+import { LocationService, RATING_RADIUS_M } from '../../../services/location.service';
 import { NotificationService } from '../../../services/notification.service';
 import { ProfileService } from '../../../services/profile.service';
 import { SensorService } from '../../../services/sensor.service';
@@ -45,6 +45,7 @@ export class MapPage {
   });
 
   radius = signal(250);
+  readonly ratingRadius = RATING_RADIUS_M;
   status = signal<'loading' | 'ok' | 'unavailable'>('loading');
   heading = signal(0);
   offline = signal(false);
@@ -124,6 +125,10 @@ export class MapPage {
     // Leaflet draws SVG attributes, which can't use CSS variables, so read the theme colours here
     const css = getComputedStyle(document.documentElement);
     const theme = (name: string) => css.getPropertyValue(`--ion-color-${name}`).trim();
+    // second, smaller circle: who you can rate
+    L.circle(own, { radius: RATING_RADIUS_M, color: theme('success'), weight: 1, dashArray: '4 4', fill: false }).addTo(
+      this.layers,
+    );
     L.circleMarker(own, { radius: 8, color: theme('primary'), fillOpacity: 1 })
       .bindTooltip('You', { permanent: true, direction: 'bottom' })
       .addTo(this.layers);

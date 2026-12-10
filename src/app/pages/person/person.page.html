@@ -9,32 +9,37 @@
 
 <ion-content>
   @if (person(); as p) {
-  <!-- the one bold element of the app: the score -->
-  <section class="score" [class.score--positive]="p.karma > 0" [class.score--negative]="p.karma < 0">
-    <span class="score__value">{{ p.karma > 0 ? '+' : '' }}{{ p.karma }}</span>
-    <span class="score__caption">Karma from {{ p.positive + p.negative }} ratings</span>
-  </section>
+    <!-- the one bold element of the app: the score -->
+    <section class="score" [class.score--positive]="p.karma > 0" [class.score--negative]="p.karma < 0">
+      <span class="score__value">{{ p.karma > 0 ? '+' : '' }}{{ p.karma }}</span>
+      <span class="score__caption">Karma from {{ p.positive + p.negative }} ratings</span>
+    </section>
 
-  @if (distance() !== null) {
-  <ion-list inset="true">
-    <ion-item lines="none">
-      <ion-icon name="navigate-outline" slot="start" aria-hidden="true" />
-      <ion-label>Distance</ion-label>
-      <ion-note slot="end">{{ distance() | number: '1.0-0' }} m</ion-note>
-    </ion-item>
-  </ion-list>
-  } @if (p.profile_id !== myId()) {
-  <div class="actions">
-    <!-- solid = your current vote -->
-    <ion-button expand="block" color="success" [fill]="myVote() === 1 ? 'solid' : 'outline'" (click)="vote(1)">
-      <ion-icon name="add" slot="start" aria-hidden="true" />
-      Give +1
-    </ion-button>
-    <ion-button expand="block" color="danger" [fill]="myVote() === -1 ? 'solid' : 'outline'" (click)="vote(-1)">
-      <ion-icon name="remove" slot="start" aria-hidden="true" />
-      Give −1
-    </ion-button>
-    <ion-note class="ion-text-center">Tap again to undo</ion-note>
-  </div>
-  } }
+    @if (distance() !== null) {
+      <ion-list inset="true">
+        <ion-item lines="none">
+          <ion-icon name="navigate-outline" slot="start" aria-hidden="true" />
+          <ion-label>Distance</ion-label>
+          <ion-note slot="end">{{ distance() | number: '1.0-0' }} m</ion-note>
+        </ion-item>
+      </ion-list>
+    }
+
+    @if (canRate()) {
+      <div class="actions">
+        <!-- solid = your current vote -->
+        <ion-button expand="block" color="success" [fill]="myVote() === 1 ? 'solid' : 'outline'" (click)="vote(1)">
+          <ion-icon name="add" slot="start" aria-hidden="true" />
+          Give +1
+        </ion-button>
+        <ion-button expand="block" color="danger" [fill]="myVote() === -1 ? 'solid' : 'outline'" (click)="vote(-1)">
+          <ion-icon name="remove" slot="start" aria-hidden="true" />
+          Give −1
+        </ion-button>
+        <ion-note class="ion-text-center">Tap again to undo</ion-note>
+      </div>
+    } @else if (p.profile_id !== myId()) {
+      <p class="far ion-text-center">You can rate people within {{ ratingRadius }} m. Get closer to rate {{ p.name }}.</p>
+    }
+  }
 </ion-content>

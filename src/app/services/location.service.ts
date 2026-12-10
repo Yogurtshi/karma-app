@@ -7,6 +7,9 @@ import { SupabaseService } from './supabase.service';
 
 type Position = Pick<Location, 'latitude' | 'longitude'>;
 
+/** You can only rate people this close (fixed; the warning radius is separate and set per profile). */
+export const RATING_RADIUS_M = 100;
+
 export function distanceInMeters(a: Position, b: Position): number {
   const earthRadius = 6371000;
   const rad = (degrees: number) => (degrees * Math.PI) / 180;

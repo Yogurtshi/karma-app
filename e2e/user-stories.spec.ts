@@ -22,7 +22,16 @@ test('1 – map shows the people nearby', async ({ page }) => {
   }
 });
 
-test('2 – give + karma, change it to −, take it back', async ({ page }) => {
+test('2a – people further than 100 m cannot be rated', async ({ page }) => {
+  await loginAsAlex(page); // Lea is ~230 m from the Walzwerk
+  await page.locator('.leaflet-tooltip', { hasText: 'Lea Hoffmann' }).click();
+  await page.waitForURL('**/person/**');
+  await expect(page.getByText('Get closer to rate Lea Hoffmann')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Give +1' })).toHaveCount(0);
+});
+
+test('2 – give + karma, change it to −, take it back', async ({ page, context }) => {
+  await context.setGeolocation({ latitude: 47.5072, longitude: 7.6184 }); // right next to Lea
   await loginAsAlex(page);
   await page.locator('.leaflet-tooltip', { hasText: 'Lea Hoffmann' }).click();
   await page.waitForURL('**/person/**');
