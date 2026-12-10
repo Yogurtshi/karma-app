@@ -40,7 +40,7 @@ export class MapPage {
       className: '',
       iconSize: [60, 60],
       iconAnchor: [30, 60],
-      html: '<div style="width:60px;height:60px;transform-origin:50% 100%;background:conic-gradient(from -30deg at 50% 100%, rgba(59,89,152,.4) 0 60deg, transparent 0)"></div>',
+      html: '<div style="width:60px;height:60px;transform-origin:50% 100%;background:conic-gradient(from -30deg at 50% 100%, rgba(var(--ion-color-primary-rgb),.4) 0 60deg, transparent 0)"></div>',
     }),
   });
 
@@ -121,12 +121,15 @@ export class MapPage {
     L.circle(own, { radius: this.radius(), color: 'gray', weight: 1, fill: false }).addTo(this.layers);
     this.cone.setLatLng(own).addTo(this.layers);
     this.rotateCone();
-    L.circleMarker(own, { radius: 8, color: '#3b5998', fillOpacity: 1 })
+    // Leaflet draws SVG attributes, which can't use CSS variables, so read the theme colours here
+    const css = getComputedStyle(document.documentElement);
+    const theme = (name: string) => css.getPropertyValue(`--ion-color-${name}`).trim();
+    L.circleMarker(own, { radius: 8, color: theme('primary'), fillOpacity: 1 })
       .bindTooltip('You', { permanent: true, direction: 'bottom' })
       .addTo(this.layers);
 
     for (const p of nearby) {
-      const color = p.karma < 0 ? 'crimson' : 'seagreen';
+      const color = theme(p.karma < 0 ? 'danger' : 'success');
       // textContent, not HTML: names are user input
       const label = document.createElement('span');
       const karma = document.createElement('b');
@@ -135,7 +138,7 @@ export class MapPage {
       karma.style.color = color;
       label.append(karma);
       L.circleMarker([p.latitude, p.longitude], { radius: 7, color, fillOpacity: 0.8 })
-        .bindTooltip(label, { permanent: true, direction: 'top' })
+        .bindTooltip(label, { permanent: true, direction: 'top', interactive: true }) // tapping the name opens the person too
         .on('click', () => this.router.navigateByUrl(`/person/${p.profile_id}`))
         .addTo(this.layers);
     }

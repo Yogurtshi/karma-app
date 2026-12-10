@@ -6,11 +6,16 @@ import {
   IonButtons,
   IonContent,
   IonHeader,
+  IonIcon,
+  IonItem,
+  IonLabel,
+  IonList,
   IonNote,
-  IonText,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { add, navigateOutline, remove } from 'ionicons/icons';
 
 import { type ProfileKarma } from '../../models/profile.model';
 import { type Rating } from '../../models/rating.model';
@@ -29,8 +34,11 @@ import { SettingsService } from '../../services/settings.service';
     IonButtons,
     IonContent,
     IonHeader,
+    IonIcon,
+    IonItem,
+    IonLabel,
+    IonList,
     IonNote,
-    IonText,
     IonTitle,
     IonToolbar,
   ],
@@ -42,6 +50,10 @@ export class PersonPage {
 
   // filled from the route /person/:id (withComponentInputBinding in main.ts)
   readonly id = input.required<string>();
+
+  constructor() {
+    addIcons({ add, remove, navigateOutline });
+  }
 
   myId = signal<string | null>(null);
   person = signal<ProfileKarma | null>(null);

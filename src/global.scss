@@ -35,3 +35,102 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 @import '@ionic/angular/css/palettes/dark.class.css';
 /* @import '@ionic/angular/css/palettes/dark.system.css'; */
+
+/* ---------- Typography ---------- */
+body {
+  font-feature-settings: 'tnum' 1; // numbers line up (rankings, distances)
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: var(--app-text-xl);
+}
+h2 {
+  font-size: var(--app-text-lg);
+}
+h3 {
+  font-size: var(--app-text-md);
+}
+
+p {
+  line-height: 1.5;
+  max-width: 65ch;
+}
+
+/* ---------- Ionic components, styled through their CSS variables ---------- */
+ion-toolbar {
+  --border-width: 0;
+  --padding-start: var(--app-space-2);
+  --padding-end: var(--app-space-2);
+}
+
+ion-title {
+  font-weight: 700;
+}
+
+ion-button {
+  --border-radius: var(--app-radius-md);
+  --box-shadow: none;
+  min-height: 48px; // comfortable touch target
+  font-weight: 600;
+  text-transform: none; // MD mode uppercases buttons by default
+  letter-spacing: 0;
+}
+
+ion-card {
+  --background: var(--ion-card-background);
+  border-radius: var(--app-radius-md);
+  border: 1px solid var(--ion-border-color);
+  box-shadow: none; // borders instead of shadows: calmer, works in dark mode too
+  margin: var(--app-space-4);
+}
+
+ion-list[inset='true'],
+ion-list.list-inset {
+  border-radius: var(--app-radius-md);
+  border: 1px solid var(--ion-border-color);
+}
+
+ion-item {
+  --min-height: 52px;
+  --border-color: var(--ion-border-color);
+}
+
+ion-note:not(.ion-color) {
+  // only plain notes; [color]="success" etc. must keep their colour
+  color: var(--ion-color-medium);
+  font-size: var(--app-text-sm);
+}
+
+ion-chip {
+  border-radius: var(--app-radius-sm);
+}
+
+ion-modal {
+  --border-radius: var(--app-radius-lg);
+}
+
+ion-tab-bar {
+  border-top: 1px solid var(--ion-border-color);
+}
+
+/* ---------- Accessibility ---------- */
+:focus-visible {
+  outline: 2px solid var(--ion-color-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

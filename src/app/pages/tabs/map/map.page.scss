@@ -15,8 +15,8 @@
   width: 40px;
   padding: 2px 0;
   border-radius: 50%;
-  background: var(--ion-background-color, #fff);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  background: var(--ion-card-background);
+  border: 1px solid var(--ion-border-color);
   font-weight: bold;
   line-height: 1.1;
   text-align: center;
@@ -24,5 +24,7 @@
 
 .offline {
   padding: 8px 12px;
-  background: var(--ion-color-light);
+  border: 1px solid var(--ion-border-color);
+  border-radius: var(--app-radius-md);
+  background: var(--ion-card-background);
 }

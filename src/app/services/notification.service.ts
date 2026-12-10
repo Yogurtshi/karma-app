@@ -22,7 +22,7 @@ export class NotificationService {
     if (dangers.length === 0) return;
     for (const p of dangers) this.warned.add(p.profile_id);
 
-    const toast = await this.toastController.create({ message: MESSAGE, duration: 3000, color: 'danger' });
+    const toast = await this.toastController.create({ message: MESSAGE, duration: 3000, color: 'warning' });
     await toast.present();
 
     // the toast is enough if the user said no to notifications
