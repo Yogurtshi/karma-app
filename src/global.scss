@@ -153,6 +153,14 @@ ion-segment {
   border-radius: var(--app-radius-sm);
 }
 
+ion-segment-button {
+  // like the buttons: no capitals, so "Worst karma" fits on small phones
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--app-font-display);
+  font-weight: 600;
+}
+
 /* ---------- Warning radius slider (profile tab + new profile) ---------- */
 ion-range.warning-range {
   --bar-height: 6px;

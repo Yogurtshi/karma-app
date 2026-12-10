@@ -1,6 +1,8 @@
 // .karma-pill lives in global.scss because several pages use it.
 
 ion-segment {
+  // width minus the side margins, otherwise it sticks out of the screen
+  width: calc(100% - 2 * var(--app-space-4));
   margin: 0 var(--app-space-4) var(--app-space-2);
 }
 

@@ -29,12 +29,30 @@
   }
 }
 
-.warning-card {
+.map-bottom {
   position: absolute;
   left: 0;
   right: 0;
   bottom: var(--app-space-2);
   z-index: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--app-space-2);
+  pointer-events: none; // the empty part must not block the map
+
+  > * {
+    pointer-events: auto;
+  }
+
+  ion-fab-button {
+    margin-inline-end: var(--app-space-4);
+  }
+}
+
+.warning-card {
+  align-self: stretch;
+  margin-bottom: 0;
   display: flex;
   align-items: center;
   gap: var(--app-space-3);
@@ -61,11 +79,6 @@
     margin: 0 0 4px;
     min-height: 40px;
   }
-}
-
-// Move the locate button up when the warning card is showing
-ion-fab.fab--raised {
-  bottom: 120px;
 }
 
 .map-status ion-chip.offline {

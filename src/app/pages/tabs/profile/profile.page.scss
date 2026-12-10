@@ -67,3 +67,8 @@ ion-segment-button {
     margin: 0;
   }
 }
+
+// long labels wrap instead of being cut off on small phones
+ion-toggle::part(label) {
+  white-space: normal;
+}

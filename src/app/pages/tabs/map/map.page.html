@@ -46,21 +46,22 @@
     </svg>
   </div>
 
-  <!-- only when a bad-karma person is inside the warning radius -->
-  @if (warning(); as w) {
-  <ion-card slot="fixed" class="warning-card" role="alert">
-    <app-bot-avatar [botId]="w.profile_id" [karma]="w.karma" [name]="w.name" [size]="48" />
-    <div class="warning-card__text">
-      <strong>Watch out</strong>
-      <span>{{ warningText(w) }}</span>
-    </div>
-    <ion-button size="small" color="warning" [routerLink]="['/person', w.profile_id]">View</ion-button>
-  </ion-card>
-  }
-
-  <ion-fab slot="fixed" vertical="bottom" horizontal="end" [class.fab--raised]="warning()">
+  <!-- bottom of the map: locate button, and under it the warning card; one column, so they never overlap -->
+  <div slot="fixed" class="map-bottom">
     <ion-fab-button color="light" (click)="recenter()" aria-label="Back to my position">
       <ion-icon name="locate" />
     </ion-fab-button>
-  </ion-fab>
+
+    <!-- only when a bad-karma person is inside the warning radius -->
+    @if (warning(); as w) {
+    <ion-card class="warning-card" role="alert">
+      <app-bot-avatar [botId]="w.profile_id" [karma]="w.karma" [name]="w.name" [size]="48" />
+      <div class="warning-card__text">
+        <strong>Watch out</strong>
+        <span>{{ warningText(w) }}</span>
+      </div>
+      <ion-button size="small" color="warning" [routerLink]="['/person', w.profile_id]">View</ion-button>
+    </ion-card>
+    }
+  </div>
 </ion-content>
