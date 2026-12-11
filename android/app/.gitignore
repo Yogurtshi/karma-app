@@ -1,2 +1,5 @@
 /build/*
 !/build/.npmkeep
+
+# signed APK from Android Studio (Generate Signed APK)
+/release/
