@@ -1,4 +1,4 @@
-package ch.yoshigyger.karma;
+package ilv.yoshi.gyger.karma;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
