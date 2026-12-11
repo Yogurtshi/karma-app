@@ -74,7 +74,7 @@ Thumbs.db
 /playwright-report/
 /blob-report/
 /playwright/.cache/
-.env
+# .env is committed on purpose: only URL + publishable key (public by design, protected by RLS)
 
 # Generated from .env by scripts/set-env.mjs
 /src/environments/supabase.config.ts
