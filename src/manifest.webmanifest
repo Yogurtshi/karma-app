@@ -1,4 +1,10 @@
 {
+  "name": "Karma",
+  "short_name": "Karma",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#17142b",
+  "theme_color": "#17142b",
   "icons": [
     {
       "src": "assets/icons/icon-48.webp",

@@ -31,7 +31,8 @@
                 "glob": "**/*",
                 "input": "src/assets",
                 "output": "assets"
-              }
+              },
+              "src/manifest.webmanifest"
             ],
             "allowedCommonJsDependencies": ["leaflet"],
             "styles": ["node_modules/@fontsource-variable/fredoka/index.css", "node_modules/@fontsource-variable/nunito/index.css", "node_modules/leaflet/dist/leaflet.css", "src/global.scss", "src/theme/variables.scss"],
